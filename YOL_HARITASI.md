@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 2.4 — Oturum açıksa uygulama doğrudan ana sayfadan açılsın
+> **Sıradaki adım:** 2.5 — Profil ekranı ve çıkış yap
 
 ---
 
@@ -44,7 +44,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
   - Not: 2.2'den önce açılan deneme hesaplarının profili yok (Authentication → Users'tan silinebilir)
 - [x] 2.3 Giriş ekranını Firebase Authentication'a bağla (hatalı şifre vb. mesajlar) — Meltem, 26.11.2026
   - `signInWithEmailAndPassword`; e-posta sızıntısı koruması açık olduğu için kayıtsız e-posta da "E-posta veya şifre hatalı" der
-- [ ] 2.4 Oturum açıksa uygulama doğrudan ana sayfadan açılsın
+- [x] 2.4 Oturum açıksa uygulama doğrudan ana sayfadan açılsın (`auth.currentUser` kontrolü) — Meltem, 26.11.2026
 - [ ] 2.5 Profil ekranı ve çıkış yap
 
 ## Aşama 3 — Makineler Firestore'dan

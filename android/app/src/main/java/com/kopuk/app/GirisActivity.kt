@@ -31,6 +31,14 @@ class GirisActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+
+        // Adım 2.4: Firebase oturumu telefonda saklar. Kullanıcı daha önce giriş yapmış
+        // ve çıkış yapmamışsa giriş ekranını hiç göstermeden ana sayfaya geç.
+        if (auth.currentUser != null) {
+            anaSayfayaGec()
+            return
+        }
+
         enableEdgeToEdge()
         binding = ActivityGirisBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -76,8 +84,7 @@ class GirisActivity : AppCompatActivity() {
         auth.signInWithEmailAndPassword(eposta, sifre)
             .addOnSuccessListener {
                 yukleniyor(false)
-                startActivity(Intent(this, MainActivity::class.java))
-                finish() // Geri tuşuna basınca giriş ekranına dönülmesin.
+                anaSayfayaGec()
             }
             .addOnFailureListener { hata ->
                 yukleniyor(false)
@@ -102,6 +109,11 @@ class GirisActivity : AppCompatActivity() {
             else ->
                 Toast.makeText(this, getString(R.string.hata_bilinmeyen, hata.localizedMessage), Toast.LENGTH_LONG).show()
         }
+    }
+
+    private fun anaSayfayaGec() {
+        startActivity(Intent(this, MainActivity::class.java))
+        finish() // Geri tuşuna basınca giriş ekranına dönülmesin.
     }
 
     /** İstek sürerken butonu kilitle ve yükleniyor çubuğunu göster. */
