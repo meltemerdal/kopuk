@@ -12,11 +12,14 @@ import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthUserCollisionException
 import com.google.firebase.auth.FirebaseAuthWeakPasswordException
 import com.kopuk.app.databinding.ActivityKayitBinding
+import com.kopuk.app.model.Kullanici
+import com.kopuk.app.veri.KullaniciDeposu
 
 /**
- * Kayıt ekranı (adım 2.1).
- * Formu kontrol eder, Firebase Authentication'da e-posta/şifre ile yeni hesap oluşturur.
- * SONRA (adım 2.2): ad, kullanıcı adı, blok ve kat Firestore'daki "kullanicilar" koleksiyonuna yazılacak.
+ * Kayıt ekranı (adım 2.1 + 2.2).
+ * 1) Formu kontrol eder.
+ * 2) Firebase Authentication'da e-posta/şifre ile yeni hesap oluşturur.
+ * 3) Ad, kullanıcı adı, e-posta, blok ve kat bilgilerini Firestore'da "kullanicilar/{uid}" belgesine yazar.
  */
 class KayitActivity : AppCompatActivity() {
 
@@ -67,21 +70,42 @@ class KayitActivity : AppCompatActivity() {
         ).any { it.error != null }
         if (hataVar) return
 
-        // 2) Firebase'de hesap oluştur. İstek internete gittiği için sonucu dinleyicilerle alıyoruz.
+        // 2) Firebase Authentication'da hesap oluştur.
+        //    İstek internete gittiği için sonucu dinleyicilerle (listener) alıyoruz.
         yukleniyor(true)
         auth.createUserWithEmailAndPassword(eposta, sifre)
-            .addOnSuccessListener {
-                yukleniyor(false)
-                // Firebase yeni hesabı otomatik olarak oturum açmış sayar.
-                // Kullanıcı giriş ekranından kendisi giriş yapsın diye bu oturumu kapatıyoruz.
-                auth.signOut()
-                Toast.makeText(this, R.string.kayit_basarili, Toast.LENGTH_LONG).show()
-                girisEkraninaDon()
+            .addOnSuccessListener { sonuc ->
+                // 3) Hesap açıldı: profil bilgilerini Firestore'a yaz (adım 2.2).
+                val kullanici = Kullanici(
+                    ad = ad,
+                    kullaniciAdi = kullaniciAdi,
+                    eposta = eposta,
+                    blok = blok,
+                    kat = kat.toInt(),
+                )
+                val uid = sonuc.user!!.uid
+                KullaniciDeposu.profilKaydet(uid, kullanici)
+                    .addOnSuccessListener { kayitTamamlandi() }
+                    .addOnFailureListener { hata ->
+                        // Profil yazılamadıysa yarım kalmış hesabı sil; kullanıcı tekrar deneyebilsin.
+                        sonuc.user?.delete()
+                        yukleniyor(false)
+                        hatayiGoster(hata)
+                    }
             }
             .addOnFailureListener { hata ->
                 yukleniyor(false)
                 hatayiGoster(hata)
             }
+    }
+
+    private fun kayitTamamlandi() {
+        yukleniyor(false)
+        // Firebase yeni hesabı otomatik olarak oturum açmış sayar.
+        // Kullanıcı giriş ekranından kendisi giriş yapsın diye bu oturumu kapatıyoruz.
+        auth.signOut()
+        Toast.makeText(this, R.string.kayit_basarili, Toast.LENGTH_LONG).show()
+        girisEkraninaDon()
     }
 
     /** Firebase'den gelen hatayı kullanıcının anlayacağı Türkçe mesaja çevirir. */
