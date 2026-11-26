@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Köpük · Giriş</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#1D4ED8;text-decoration:none}a:hover{color:#1E3A8A}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #0F1B2D; font-family: 'Plus Jakarta Sans', system-ui, sans-serif; color: #0F1B2D; display: flex; flex-direction: column; overflow: hidden">
+
+  <div style="flex: 1; padding: 96px 28px 32px; display: flex; flex-direction: column; justify-content: center; gap: 20px; color: #FFFFFF">
+    <div style="position: relative; width: 84px; height: 84px">
+      <span style="position: absolute; left: 0; top: 14px; width: 64px; height: 64px; border-radius: 50%; background: {{accent}}"></span>
+      <span style="position: absolute; left: 40px; top: 0; width: 40px; height: 40px; border-radius: 50%; background: #60A5FA"></span>
+      <span style="position: absolute; left: 58px; top: 50px; width: 22px; height: 22px; border-radius: 50%; background: #BFD2FF"></span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 8px">
+      <span style="font-size: 44px; font-weight: 800; letter-spacing: -0.04em; line-height: 1">Köpük</span>
+      <span style="font-size: 17px; line-height: 1.45; color: #C7CEDA; max-width: 290px">Yurdundaki çamaşır makinelerini gör, sıranı ayır, bitince haberin olsun.</span>
+    </div>
+  </div>
+
+  <form style="background: #FFFFFF; border-radius: 32px 32px 0 0; padding: 28px 24px 36px; display: flex; flex-direction: column; gap: 14px">
+    <h1 style="margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Giriş yap</h1>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3B4656">Öğrenci numarası
+      <input type="text" inputmode="numeric" placeholder="ör. 2021xxxxxx" style="box-sizing: border-box; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #D5DBE3; background: #F8FAFC; font: inherit; font-size: 16px; font-weight: 500; color: #0F1B2D">
+    </label>
+    <label style="display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 600; color: #3B4656">Şifre
+      <input type="password" placeholder="••••••••" style="box-sizing: border-box; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid #D5DBE3; background: #F8FAFC; font: inherit; font-size: 16px; font-weight: 500; color: #0F1B2D">
+    </label>
+    <a href="Main.dc.html" style="margin-top: 6px; min-height: 54px; border-radius: 16px; background: {{accent}}; color: #FFFFFF; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">Giriş yap</a>
+    <a href="Main.dc.html" style="min-height: 52px; border-radius: 16px; background: #F4F6F9; color: #0F1B2D; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 10px">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3"></path><path d="M8 12h8"></path></svg>
+      Çamaşırhane QR kodunu okut
+    </a>
+    <span style="text-align: center; font-size: 13px; color: #5B6676">Hesabın yok mu? <a href="Main.dc.html" style="font-weight: 700">Yurt kodunla kayıt ol</a></span>
+  </form>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"accent":{"editor":"color","default":"#2563EB","options":["#2563EB","#0D9488","#7C3AED","#EA580C"]},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return { accent: this.props.accent ?? '#2563EB' };
+  }
+}
+</script>
+</body>
+</html>
