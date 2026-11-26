@@ -1,0 +1,41 @@
+# İşletim sistemi / editör
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.iml
+
+# Gizli bilgiler (API anahtarları vb. asla commit'lenmez)
+.env
+.env.*
+local.properties
+*.keystore
+*.jks
+
+# Derleme çıktıları
+build/
+dist/
+*.apk
+*.aab
+
+# Node / React Native / Expo
+node_modules/
+.expo/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.pub-cache/
+
+# Android / Gradle
+.gradle/
+captures/
+.cxx/
+.externalNativeBuild/
+
+# iOS
+Pods/
+*.xcworkspace/xcuserdata/
+DerivedData/
