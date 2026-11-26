@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 1.1 — Firebase konsolunda proje oluştur
+> **Sıradaki adım:** 1.2 — Android uygulamasını Firebase'e kaydet, `google-services.json` indir
 
 ---
 
@@ -23,7 +23,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 ## Aşama 1 — Firebase kurulumu
 
-- [ ] 1.1 Firebase konsolunda proje oluştur (console.firebase.google.com)
+- [x] 1.1 Firebase konsolunda proje oluştur (proje adı `kopuk`, Spark plan, Analytics kapalı, Doğukan Editor olarak eklendi) — Meltem, 26.11.2026
 - [ ] 1.2 Android uygulamasını Firebase'e kaydet (paket adı `com.kopuk.app`), `google-services.json` dosyasını `android/app/` içine koy
 - [ ] 1.3 Gradle'a Google Services eklentisini ve Firebase kütüphanelerini ekle, sync + derle
 - [ ] 1.4 Firestore veritabanını oluştur (bölge: `europe-west`), başlangıç güvenlik kuralları
