@@ -7,6 +7,7 @@ Yurtta kalan öğrencilerin çamaşır ve kurutma makinelerinin durumunu anlık 
 - **Sunum / teslim:** 24.12.2026 Perşembe, 09:00-12:00, E6 dersliği
 - **Yönerge:** [docs/Mobil Programlama-Proje-2026-2027.pdf](docs/Mobil%20Programlama-Proje-2026-2027.pdf)
 - **Arayüz tasarımı:** [tasarim/](tasarim/) (Giriş, Ana Sayfa, Rezervasyon, Aktif Yıkama)
+- **Nerede kaldık / sıradaki adım:** [YOL_HARITASI.md](YOL_HARITASI.md)
 
 ## Klasörler
 
@@ -43,9 +44,11 @@ android/app/src/main/
 
 ## Ekip
 
-| Üye | GitHub | Sorumlu olduğu kısımlar |
-|---|---|---|
-| Meltem Erdal | @meltemerdal | _doldurulacak_ |
-| Doğukan Kaya | @dogucnky | _doldurulacak_ |
+| Üye | GitHub |
+|---|---|
+| Meltem Erdal | @meltemerdal |
+| Doğukan Kaya | @dogucnky |
+
+İş bölümü yok; adımları sırayla, kim müsaitse o ilerletiyor. Kimin hangi adımı yaptığı [YOL_HARITASI.md](YOL_HARITASI.md) dosyasında ve commit geçmişinde yazıyor.
 
 Birlikte nasıl çalıştığımız: [CALISMA_DUZENI.md](CALISMA_DUZENI.md)

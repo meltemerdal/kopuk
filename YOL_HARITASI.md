@@ -1,0 +1,93 @@
+# Yol Haritası
+
+Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sıradaki adım"dan** devam eder.
+
+**Kurallar**
+- Adımlar sırayla yapılır, hiçbiri atlanmaz (sonraki adım genelde öncekine dayanır).
+- Bir adıma başlamadan önce: `git pull`
+- Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
+- Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
+
+> **Sıradaki adım:** 1.1 — Firebase konsolunda proje oluştur
+
+---
+
+## Aşama 0 — Hazırlık ✅
+
+- [x] 0.1 Proje fikri ve yönergenin incelenmesi — Meltem, 25.11.2026
+- [x] 0.2 Arayüz tasarımı (Giriş, Ana Sayfa, Rezervasyon, Aktif Yıkama) → `tasarim/` — Meltem, 25.11.2026
+- [x] 0.3 GitHub deposu, ortak çalışan, çalışma düzeni — Meltem, 26.11.2026
+- [x] 0.4 Teknoloji kararı: Kotlin + XML layout + ViewBinding, veri için Firebase — Meltem, 26.11.2026
+- [x] 0.5 Android Studio projesi (`android/`, paket `com.kopuk.app`, min API 26) — Meltem, 26.11.2026
+- [x] 0.6 4 ekranın XML + Kotlin kodu, örnek veriyle çalışıyor (emülatörde denendi) — Meltem, 26.11.2026
+
+## Aşama 1 — Firebase kurulumu
+
+- [ ] 1.1 Firebase konsolunda proje oluştur (console.firebase.google.com)
+- [ ] 1.2 Android uygulamasını Firebase'e kaydet (paket adı `com.kopuk.app`), `google-services.json` dosyasını `android/app/` içine koy
+- [ ] 1.3 Gradle'a Google Services eklentisini ve Firebase kütüphanelerini ekle, sync + derle
+- [ ] 1.4 Firestore veritabanını oluştur (bölge: `europe-west`), başlangıç güvenlik kuralları
+- [ ] 1.5 Authentication'da E-posta/Şifre ile girişi aç
+
+## Aşama 2 — Hesap ve giriş
+
+- [ ] 2.1 Kayıt ekranı (ad, öğrenci no, e-posta, şifre, yurt/blok seçimi)
+- [ ] 2.2 Kayıt olan kullanıcının bilgilerini Firestore `kullanicilar` koleksiyonuna yaz
+- [ ] 2.3 Giriş ekranını Firebase Authentication'a bağla (hatalı şifre vb. mesajlar)
+- [ ] 2.4 Oturum açıksa uygulama doğrudan ana sayfadan açılsın
+- [ ] 2.5 Profil ekranı ve çıkış yap
+
+## Aşama 3 — Makineler Firestore'dan
+
+- [ ] 3.1 Veri yapısını tasarla ve `docs/veri-yapisi.md` dosyasına yaz (koleksiyonlar, alanlar)
+- [ ] 3.2 Örnek çamaşırhane ve makineleri Firestore'a ekle
+- [ ] 3.3 `MakineDeposu`'nu Firestore'a bağla, ana sayfa listesi Firestore'dan gelsin
+- [ ] 3.4 Canlı güncelleme: makine durumu değişince liste kendiliğinden yenilensin
+
+## Aşama 4 — Rezervasyon (ekle / listele / sil / güncelle)
+
+- [ ] 4.1 Rezervasyon oluştur: Onayla → Firestore `rezervasyonlar`a kayıt (ekleme)
+- [ ] 4.2 Dolu saatler Firestore'dan gelsin (örnek veri yerine)
+- [ ] 4.3 Aynı saate iki kişi rezervasyon yapamasın (transaction ile çakışma kontrolü)
+- [ ] 4.4 "Rezervasyonlarım" ekranı (listeleme)
+- [ ] 4.5 Rezervasyon iptali (silme)
+- [ ] 4.6 Rezervasyon saatini değiştirme (güncelleme)
+
+## Aşama 5 — Cihaz özellikleri
+
+- [ ] 5.1 Bildirim izni (Android 13+) ve bildirim kanalı
+- [ ] 5.2 Yıkama bitmeden 5 dk önce ve bitince bildirim
+- [ ] 5.3 Kamera izni + QR kod okuma (makinenin üzerindeki QR)
+- [ ] 5.4 Makineler için QR kodlarını üret (sunumda kullanmak üzere çıktı alınabilir)
+
+## Aşama 6 — Özgün özellikler
+
+- [ ] 6.1 Makineyi başlatma sadece QR okutarak (rezervasyon sahibi gerçekten makinede mi?)
+- [ ] 6.2 15 dakika kuralı: rezervasyondan sonra 15 dk içinde başlatılmazsa sıra boşa çıksın
+- [ ] 6.3 Yıkama → kurutma zinciri: yıkama bitince boş kurutma makinesi ayırma önerisi
+- [ ] 6.4 Unutulan çamaşır: bittikten 10 dk sonra hatırlatma
+- [ ] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün
+
+## Aşama 7 — Toparlama
+
+- [ ] 7.1 Boş liste, internet yok, yükleniyor durumları
+- [ ] 7.2 Uygulama ikonu ve açılış görünümü
+- [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
+- [ ] 7.4 Firestore güvenlik kurallarını sıkılaştır (herkes sadece kendi rezervasyonunu silebilsin vb.)
+
+## Aşama 8 — Teslim (24.12.2026)
+
+- [ ] 8.1 İmzalı APK oluştur
+- [ ] 8.2 Proje raporu (yönergedeki başlıklar + yapay zekâ kullanımı + katkılar)
+- [ ] 8.3 Sunum ve demo provası (herkes kodun her kısmını açıklayabilmeli)
+
+---
+
+## Yapay zekâ kullanım notları
+
+Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alındı, ne değiştirildi.
+
+| Adım | Ne için | Not |
+|---|---|---|
+| 0.2 | Arayüz tasarımı | Claude ile hazırlandı |
+| 0.6 | XML ekranlar ve Kotlin kodu | Claude ile yazıldı; proje iskeleti Android Studio ile oluşturuldu, hatalar birlikte düzeltildi |

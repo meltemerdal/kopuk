@@ -1,6 +1,13 @@
 # Çalışma Düzeni
 
-İki kişi aynı depoda çalışıyoruz. Biri müsait değilse diğeri devam edebilsin, kimse kimsenin işini ezmesin diye şu kurallara uyuyoruz.
+İki kişi aynı depoda çalışıyoruz. **İş bölümü yok:** tüm işler [YOL_HARITASI.md](YOL_HARITASI.md) dosyasında tek sıra halinde duruyor. Kim müsaitse "Sıradaki adım"dan devam eder, hiçbir adım atlanmaz. Biri müsait değilse diğeri kaldığı yerden sürdürebilsin, kimse kimsenin işini ezmesin diye şu kurallara uyuyoruz.
+
+## Devralma kuralı
+
+1. Başlamadan önce `git pull` yap ve [YOL_HARITASI.md](YOL_HARITASI.md) dosyasındaki **"Sıradaki adım"** satırına bak.
+2. Adımı bitirince kutusunu `[x]` yap, yanına adını ve tarihi yaz, "Sıradaki adım" satırını bir sonrakine güncelle.
+3. Yarıda bırakıyorsan adımın altına **"nerede kaldım"** notu yaz.
+4. Her durumda commit'le ve **push'la**. Push edilmeyen iş diğer kişiye görünmez.
 
 ## Temel kural: `main`'e doğrudan yazmıyoruz
 
