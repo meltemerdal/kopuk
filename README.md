@@ -21,6 +21,6 @@ Yurtta kalan öğrencilerin çamaşır ve kurutma makinelerinin durumunu anlık 
 | Üye | GitHub | Sorumlu olduğu kısımlar |
 |---|---|---|
 | Meltem Erdal | @meltemerdal | _doldurulacak_ |
-| _Arkadaşın adı_ | _@kullanici-adi_ | _doldurulacak_ |
+| Doğukan Kaya | @dogucnky | _doldurulacak_ |
 
 Birlikte nasıl çalıştığımız: [CALISMA_DUZENI.md](CALISMA_DUZENI.md)
