@@ -4,13 +4,43 @@
     <!-- Giriş -->
     <string name="giris_slogan">Yurdundaki çamaşır makinelerini gör, sıranı ayır, bitince haberin olsun.</string>
     <string name="giris_baslik">Giriş yap</string>
-    <string name="ogrenci_no">Öğrenci numarası</string>
+    <string name="kullanici_adi">Kullanıcı adı</string>
+    <string name="kullanici_adi_ipucu">Küçük harf, rakam, nokta ve alt çizgi (3-20 karakter)</string>
     <string name="sifre">Şifre</string>
     <string name="giris_yap">Giriş yap</string>
     <string name="qr_okut">Çamaşırhane QR kodunu okut</string>
-    <string name="kayit_ol">Hesabın yok mu? Yurt kodunla kayıt ol</string>
-    <string name="hata_ogrenci_no">Öğrenci numaranı yaz</string>
+    <string name="kayit_ol">Hesabın yok mu? Kayıt ol</string>
+    <string name="hata_kullanici_adi">3-20 karakter; sadece küçük harf, rakam, nokta ve alt çizgi</string>
     <string name="hata_sifre">Şifreni yaz</string>
+
+    <!-- Kayıt -->
+    <string name="kayit_baslik">Kayıt ol</string>
+    <string name="kayit_aciklama">Yurt çamaşırhanesini kullanmak için hesabını oluştur.</string>
+    <string name="ad_soyad">Ad Soyad</string>
+    <string name="eposta">E-posta</string>
+    <string name="sifre_tekrar">Şifre (tekrar)</string>
+    <string name="sifre_ipucu">En az 6 karakter</string>
+    <string name="blok">Blok</string>
+    <string name="kat">Kat</string>
+    <string name="kayit_butonu">Hesabımı oluştur</string>
+    <string name="hata_ad">Adını ve soyadını yaz</string>
+    <string name="hata_eposta">Geçerli bir e-posta yaz</string>
+    <string name="hata_sifre_kisa">Şifre en az 6 karakter olmalı</string>
+    <string name="hata_sifre_uyusmuyor">Şifreler aynı değil</string>
+    <string name="hata_blok">Bloğunu seç</string>
+    <string name="hata_kat">Katını yaz</string>
+    <string name="hata_eposta_kayitli">Bu e-posta ile zaten bir hesap var</string>
+    <string name="hata_eposta_gecersiz">E-posta adresi geçersiz</string>
+    <string name="hata_sifre_zayif">Şifre çok zayıf, daha uzun bir şifre seç</string>
+    <string name="hata_internet">İnternet bağlantısı yok, tekrar dene</string>
+    <string name="hata_bilinmeyen">Bir hata oluştu: %1$s</string>
+    <string name="kayit_basarili">Hesabın oluşturuldu, şimdi giriş yapabilirsin.</string>
+    <string-array name="bloklar">
+        <item>A Blok</item>
+        <item>B Blok</item>
+        <item>C Blok</item>
+        <item>D Blok</item>
+    </string-array>
 
     <!-- Ana sayfa -->
     <string name="merhaba">Merhaba,</string>

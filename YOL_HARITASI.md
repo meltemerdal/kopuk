@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 2.1 — Kayıt ekranı
+> **Sıradaki adım:** 2.2 — Kayıt olan kullanıcının bilgilerini Firestore'a yaz
 
 ---
 
@@ -35,7 +35,9 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 ## Aşama 2 — Hesap ve giriş
 
-- [ ] 2.1 Kayıt ekranı (ad, öğrenci no, e-posta, şifre, yurt/blok seçimi)
+- [x] 2.1 Kayıt ekranı (ad, kullanıcı adı, e-posta, şifre, blok/kat seçimi). Giriş e-posta + şifre ile yapılır. — Meltem, 26.11.2026
+  - Firebase Auth ile hesap açılıyor; kayıttan sonra oturum kapatılıp giriş ekranına dönülüyor
+  - Öğrenci numarası kaldırıldı (yurtta yok); giriş ekranındaki ilk kutu artık e-posta
 - [ ] 2.2 Kayıt olan kullanıcının bilgilerini Firestore `kullanicilar` koleksiyonuna yaz
 - [ ] 2.3 Giriş ekranını Firebase Authentication'a bağla (hatalı şifre vb. mesajlar)
 - [ ] 2.4 Oturum açıksa uygulama doğrudan ana sayfadan açılsın

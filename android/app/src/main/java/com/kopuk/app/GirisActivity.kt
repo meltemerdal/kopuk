@@ -2,6 +2,7 @@ package com.kopuk.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
@@ -48,19 +49,22 @@ class GirisActivity : AppCompatActivity() {
             Toast.makeText(this, R.string.yakinda, Toast.LENGTH_SHORT).show()
         }
         binding.kayitButonu.setOnClickListener {
-            Toast.makeText(this, R.string.yakinda, Toast.LENGTH_SHORT).show()
+            startActivity(Intent(this, KayitActivity::class.java))
         }
     }
 
     private fun girisYap() {
-        val ogrenciNo = binding.ogrenciNoGirdisi.text?.toString()?.trim().orEmpty()
+        val eposta = binding.epostaGirdisi.text?.toString()?.trim().orEmpty()
         val sifre = binding.sifreGirdisi.text?.toString().orEmpty()
 
         // Boş alan kontrolü: hata mesajını kutunun altında göster.
-        binding.ogrenciNoKutusu.error = if (ogrenciNo.isEmpty()) getString(R.string.hata_ogrenci_no) else null
+        binding.epostaKutusu.error =
+            if (!Patterns.EMAIL_ADDRESS.matcher(eposta).matches()) getString(R.string.hata_eposta) else null
         binding.sifreKutusu.error = if (sifre.isEmpty()) getString(R.string.hata_sifre) else null
-        if (ogrenciNo.isEmpty() || sifre.isEmpty()) return
+        if (binding.epostaKutusu.error != null || sifre.isEmpty()) return
 
+        // ŞİMDİLİK: Kontrol geçince ana sayfaya geçiyor.
+        // SONRA (adım 2.3): Firebase Authentication ile e-posta/şifre gerçekten doğrulanacak.
         startActivity(Intent(this, MainActivity::class.java))
         finish() // Geri tuşuna basınca giriş ekranına dönülmesin.
     }
