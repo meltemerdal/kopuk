@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 1.5 — Authentication'da E-posta/Şifre ile girişi aç
+> **Sıradaki adım:** 2.1 — Kayıt ekranı
 
 ---
 
@@ -31,7 +31,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - [x] 1.4 Firestore veritabanını oluştur, başlangıç güvenlik kuralları — Meltem, 26.11.2026
   - Standard edition, `(default)`, konum **europe-west3 (Frankfurt)**, production mode
   - Kurallar: [`firebase/firestore.rules`](firebase/firestore.rules) (konsolda yayınlandı). Kural değişince dosyayı düzenle → konsola yapıştır → Publish → commit.
-- [ ] 1.5 Authentication'da E-posta/Şifre ile girişi aç
+- [x] 1.5 Authentication'da E-posta/Şifre ile girişi aç (e-posta bağlantısıyla giriş kapalı) — Meltem, 26.11.2026
 
 ## Aşama 2 — Hesap ve giriş
 
