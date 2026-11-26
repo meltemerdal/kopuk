@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 1.4 — Firestore veritabanını oluştur
+> **Sıradaki adım:** 1.5 — Authentication'da E-posta/Şifre ile girişi aç
 
 ---
 
@@ -28,7 +28,9 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - [x] 1.3 Gradle'a Google Services eklentisini ve Firebase kütüphanelerini ekle, sync + derle — Meltem, 26.11.2026
   - Google Services 4.6.0, Firebase BoM 35.2.0 (Auth + Firestore)
   - Not: Firebase Kotlin 2.4 ile derlendiği için projenin Kotlin sürümü 2.2.10 → **2.3.21** yükseltildi (kök `build.gradle.kts`, `apply false`)
-- [ ] 1.4 Firestore veritabanını oluştur (bölge: `europe-west`), başlangıç güvenlik kuralları
+- [x] 1.4 Firestore veritabanını oluştur, başlangıç güvenlik kuralları — Meltem, 26.11.2026
+  - Standard edition, `(default)`, konum **europe-west3 (Frankfurt)**, production mode
+  - Kurallar: [`firebase/firestore.rules`](firebase/firestore.rules) (konsolda yayınlandı). Kural değişince dosyayı düzenle → konsola yapıştır → Publish → commit.
 - [ ] 1.5 Authentication'da E-posta/Şifre ile girişi aç
 
 ## Aşama 2 — Hesap ve giriş

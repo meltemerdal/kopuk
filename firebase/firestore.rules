@@ -1,0 +1,35 @@
+rules_version = '2';
+
+// Köpük — Firestore güvenlik kuralları
+//
+// Bu dosya depodaki "tek doğru kaynak". Kuralları değiştirince:
+//   1) Bu dosyayı düzenle
+//   2) Firebase konsolu → Firestore Database → Rules sekmesine tamamını yapıştır → Publish
+//   3) Commit + push
+//
+// BAŞLANGIÇ (adım 1.4): Varsayılan olarak her şey kapalı.
+// Sadece giriş yapmış kullanıcı KENDİ profil belgesini okuyup yazabilir.
+// Makineler ve rezervasyonlar için kurallar, ilgili adımlarda (3.x, 4.x) eklenecek;
+// son hali 7.4'te sıkılaştırılacak.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Giriş yapmış mı?
+    function girisYapmis() {
+      return request.auth != null;
+    }
+
+    // İstek, belgenin sahibi olan kullanıcıdan mı geliyor?
+    function kendisi(kullaniciId) {
+      return girisYapmis() && request.auth.uid == kullaniciId;
+    }
+
+    // kullanicilar/{kullaniciId}: her kullanıcının profil bilgileri (ad, öğrenci no, yurt/blok)
+    match /kullanicilar/{kullaniciId} {
+      allow read, write: if kendisi(kullaniciId);
+    }
+
+    // Yukarıda izin verilmeyen her şey kapalı (Firestore'da varsayılan budur).
+  }
+}
