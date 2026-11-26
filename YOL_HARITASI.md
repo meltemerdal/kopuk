@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 1.2 — Android uygulamasını Firebase'e kaydet, `google-services.json` indir
+> **Sıradaki adım:** 1.4 — Firestore veritabanını oluştur
 
 ---
 
@@ -24,8 +24,10 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 ## Aşama 1 — Firebase kurulumu
 
 - [x] 1.1 Firebase konsolunda proje oluştur (proje adı `kopuk`, Spark plan, Analytics kapalı, Doğukan Editor olarak eklendi) — Meltem, 26.11.2026
-- [ ] 1.2 Android uygulamasını Firebase'e kaydet (paket adı `com.kopuk.app`), `google-services.json` dosyasını `android/app/` içine koy
-- [ ] 1.3 Gradle'a Google Services eklentisini ve Firebase kütüphanelerini ekle, sync + derle
+- [x] 1.2 Android uygulamasını Firebase'e kaydet (paket adı `com.kopuk.app`), `google-services.json` dosyasını `android/app/` içine koy (proje id: `kopuk-d1434`) — Meltem, 26.11.2026
+- [x] 1.3 Gradle'a Google Services eklentisini ve Firebase kütüphanelerini ekle, sync + derle — Meltem, 26.11.2026
+  - Google Services 4.6.0, Firebase BoM 35.2.0 (Auth + Firestore)
+  - Not: Firebase Kotlin 2.4 ile derlendiği için projenin Kotlin sürümü 2.2.10 → **2.3.21** yükseltildi (kök `build.gradle.kts`, `apply false`)
 - [ ] 1.4 Firestore veritabanını oluştur (bölge: `europe-west`), başlangıç güvenlik kuralları
 - [ ] 1.5 Authentication'da E-posta/Şifre ile girişi aç
 
@@ -91,3 +93,4 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 |---|---|---|
 | 0.2 | Arayüz tasarımı | Claude ile hazırlandı |
 | 0.6 | XML ekranlar ve Kotlin kodu | Claude ile yazıldı; proje iskeleti Android Studio ile oluşturuldu, hatalar birlikte düzeltildi |
+| 1.3 | Firebase Gradle ayarları ve Kotlin sürüm uyumsuzluğunun teşhisi | Claude ile yapıldı; derleme ve deneme Android Studio'da |

@@ -9,6 +9,11 @@ material = "1.10.0"
 activityKtx = "1.8.0"
 constraintlayout = "2.1.4"
 recyclerview = "1.3.2"
+# AGP 9 içindeki Kotlin 2.2 derleyicisi, Kotlin 2.4 ile derlenmiş Firebase kütüphanelerini okuyamıyor.
+# Bu yüzden projenin Kotlin sürümünü 2.3'e yükseltiyoruz (2.3, kendinden bir sonraki 2.4'ü okuyabilir).
+kotlin = "2.3.21"
+googleServices = "4.6.0"
+firebaseBom = "35.2.0"
 
 [libraries]
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -20,7 +25,14 @@ material = { group = "com.google.android.material", name = "material", version.r
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activityKtx" }
 androidx-constraintlayout = { group = "androidx.constraintlayout", name = "constraintlayout", version.ref = "constraintlayout" }
 androidx-recyclerview = { group = "androidx.recyclerview", name = "recyclerview", version.ref = "recyclerview" }
+# Firebase: BoM (Bill of Materials) tüm Firebase kütüphanelerinin birbiriyle uyumlu sürümlerini seçer,
+# bu yüzden auth ve firestore satırlarında ayrıca sürüm yazmıyoruz.
+firebase-bom = { group = "com.google.firebase", name = "firebase-bom", version.ref = "firebaseBom" }
+firebase-auth = { group = "com.google.firebase", name = "firebase-auth" }
+firebase-firestore = { group = "com.google.firebase", name = "firebase-firestore" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServices" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 

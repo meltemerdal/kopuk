@@ -1,5 +1,7 @@
 plugins {
     alias(libs.plugins.android.application)
+    // google-services.json dosyasını okuyup uygulamayı Firebase projesine bağlar
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -43,6 +45,11 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.recyclerview)
     implementation(libs.material)
+
+    // Firebase
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.auth)      // Giriş / kayıt
+    implementation(libs.firebase.firestore) // Bulut veritabanı
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "56706949546",
+    "project_id": "kopuk-d1434",
+    "storage_bucket": "kopuk-d1434.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:56706949546:android:cb8735480f379a94e08bd3",
+        "android_client_info": {
+          "package_name": "com.kopuk.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA0qaBwId_k4DudsJPtAFZY67FWft50v-w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
