@@ -9,17 +9,25 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.isVisible
+import com.google.firebase.FirebaseNetworkException
+import com.google.firebase.FirebaseTooManyRequestsException
+import com.google.firebase.auth.FirebaseAuth
+import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
+import com.google.firebase.auth.FirebaseAuthInvalidUserException
 import com.kopuk.app.databinding.ActivityGirisBinding
 
 /**
  * Uygulamanın açılış ekranı.
- * ŞİMDİLİK: Alanlar doluysa doğrudan ana sayfaya geçer.
- * SONRA: Firebase Authentication ile gerçek giriş yapılacak.
+ * E-posta ve şifreyi Firebase Authentication ile doğrular (adım 2.3),
+ * doğruysa ana sayfaya geçer.
  */
 class GirisActivity : AppCompatActivity() {
 
     // ViewBinding: XML'deki her id'li görünüme binding.<id> ile ulaşırız (findViewById gerekmez).
     private lateinit var binding: ActivityGirisBinding
+
+    private val auth = FirebaseAuth.getInstance()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -63,9 +71,42 @@ class GirisActivity : AppCompatActivity() {
         binding.sifreKutusu.error = if (sifre.isEmpty()) getString(R.string.hata_sifre) else null
         if (binding.epostaKutusu.error != null || sifre.isEmpty()) return
 
-        // ŞİMDİLİK: Kontrol geçince ana sayfaya geçiyor.
-        // SONRA (adım 2.3): Firebase Authentication ile e-posta/şifre gerçekten doğrulanacak.
-        startActivity(Intent(this, MainActivity::class.java))
-        finish() // Geri tuşuna basınca giriş ekranına dönülmesin.
+        // Firebase Authentication ile e-posta/şifre doğrulaması (adım 2.3).
+        yukleniyor(true)
+        auth.signInWithEmailAndPassword(eposta, sifre)
+            .addOnSuccessListener {
+                yukleniyor(false)
+                startActivity(Intent(this, MainActivity::class.java))
+                finish() // Geri tuşuna basınca giriş ekranına dönülmesin.
+            }
+            .addOnFailureListener { hata ->
+                yukleniyor(false)
+                hatayiGoster(hata)
+            }
+    }
+
+    /** Firebase'den gelen giriş hatasını Türkçe mesaja çevirir. */
+    private fun hatayiGoster(hata: Exception) {
+        when (hata) {
+            // Yanlış şifre ya da hatalı e-posta. Firebase güvenlik için çoğu zaman
+            // ikisini ayırt etmez, bu yüzden tek mesaj gösteriyoruz.
+            is FirebaseAuthInvalidCredentialsException ->
+                binding.sifreKutusu.error = getString(R.string.hata_giris_bilgileri)
+            // Bu e-postayla hesap yok (ya da hesap devre dışı bırakılmış).
+            is FirebaseAuthInvalidUserException ->
+                binding.epostaKutusu.error = getString(R.string.hata_hesap_yok)
+            is FirebaseTooManyRequestsException ->
+                Toast.makeText(this, R.string.hata_cok_deneme, Toast.LENGTH_LONG).show()
+            is FirebaseNetworkException ->
+                Toast.makeText(this, R.string.hata_internet, Toast.LENGTH_LONG).show()
+            else ->
+                Toast.makeText(this, getString(R.string.hata_bilinmeyen, hata.localizedMessage), Toast.LENGTH_LONG).show()
+        }
+    }
+
+    /** İstek sürerken butonu kilitle ve yükleniyor çubuğunu göster. */
+    private fun yukleniyor(acik: Boolean) {
+        binding.girisButonu.isEnabled = !acik
+        binding.yukleniyor.isVisible = acik
     }
 }

@@ -34,6 +34,9 @@
     <string name="hata_sifre_zayif">Şifre çok zayıf, daha uzun bir şifre seç</string>
     <string name="hata_internet">İnternet bağlantısı yok, tekrar dene</string>
     <string name="hata_bilinmeyen">Bir hata oluştu: %1$s</string>
+    <string name="hata_giris_bilgileri">E-posta veya şifre hatalı</string>
+    <string name="hata_hesap_yok">Bu e-postayla kayıtlı bir hesap yok</string>
+    <string name="hata_cok_deneme">Çok fazla deneme yapıldı, biraz bekleyip tekrar dene</string>
     <string name="kayit_basarili">Hesabın oluşturuldu, şimdi giriş yapabilirsin.</string>
     <string-array name="bloklar">
         <item>A Blok</item>
