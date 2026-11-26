@@ -30,6 +30,9 @@
             android:name=".MainActivity"
             android:exported="false" />
         <activity
+            android:name=".ProfilActivity"
+            android:exported="false" />
+        <activity
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity

@@ -106,6 +106,10 @@ class MainActivity : AppCompatActivity() {
                     startActivity(Intent(this, AktifYikamaActivity::class.java))
                     false
                 }
+                R.id.menu_profil -> {
+                    startActivity(Intent(this, ProfilActivity::class.java))
+                    false
+                }
                 else -> {
                     yakinda()
                     false

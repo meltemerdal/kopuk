@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 2.5 — Profil ekranı ve çıkış yap
+> **Sıradaki adım:** 3.1 — Veri yapısını tasarla (`docs/veri-yapisi.md`)
 
 ---
 
@@ -45,7 +45,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - [x] 2.3 Giriş ekranını Firebase Authentication'a bağla (hatalı şifre vb. mesajlar) — Meltem, 26.11.2026
   - `signInWithEmailAndPassword`; e-posta sızıntısı koruması açık olduğu için kayıtsız e-posta da "E-posta veya şifre hatalı" der
 - [x] 2.4 Oturum açıksa uygulama doğrudan ana sayfadan açılsın (`auth.currentUser` kontrolü) — Meltem, 26.11.2026
-- [ ] 2.5 Profil ekranı ve çıkış yap
+- [x] 2.5 Profil ekranı ve çıkış yap (alt menü → Profil, çıkışta onay penceresi) — Meltem, 26.11.2026
 
 ## Aşama 3 — Makineler Firestore'dan
 
@@ -102,3 +102,5 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 0.2 | Arayüz tasarımı | Claude ile hazırlandı |
 | 0.6 | XML ekranlar ve Kotlin kodu | Claude ile yazıldı; proje iskeleti Android Studio ile oluşturuldu, hatalar birlikte düzeltildi |
 | 1.3 | Firebase Gradle ayarları ve Kotlin sürüm uyumsuzluğunun teşhisi | Claude ile yapıldı; derleme ve deneme Android Studio'da |
+| 1.4 | Firestore güvenlik kuralları | Claude ile yazıldı, konsolda yayınlandı |
+| 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
