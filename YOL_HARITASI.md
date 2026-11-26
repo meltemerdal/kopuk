@@ -9,6 +9,15 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
 > **Sıradaki adım:** 3.1 — Veri yapısını tasarla (`docs/veri-yapisi.md`)
+>
+> _Nerede kaldım (3.1) — Meltem, 26.11.2026:_ [`docs/veri-yapisi.md`](docs/veri-yapisi.md) **taslağı** yazıldı, **henüz onaylanmadı**.
+> Devam eden kişi önce taslağı okuyup şu kararları onaylamalı ya da değiştirmeli:
+> 1. Her blokta bir çamaşırhane (`a-blok`, `b-blok`…); kullanıcının çamaşırhanesi profilindeki bloktan bulunuyor
+> 2. "Senin" durumu ve kalan süre veritabanında tutulmuyor, `kullananId` ve `bitis`'ten hesaplanıyor
+> 3. Rezervasyon kimliği `{camasirhane}_{makine}_{tarih-saat}` (çakışmayı önlemek için)
+> 4. QR içeriği `kopuk://makine/{camasirhaneId}/{makineId}`
+>
+> Onaylanınca 3.1 işaretlenir, sıradaki adım 3.2 (konsolda örnek çamaşırhane ve makineleri oluşturmak).
 
 ---
 
