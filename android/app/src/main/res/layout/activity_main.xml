@@ -1,0 +1,331 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ana sayfa: üst bilgi, aktif yıkama kartı, boş makine sayıları, makine listesi, alt menü -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/arka_plan"
+    android:orientation="vertical"
+    tools:context=".MainActivity">
+
+    <!-- Üst bilgi satırı -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/merhaba"
+                android:textSize="14sp" />
+
+            <TextView
+                android:id="@+id/camasirhaneAdi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:drawablePadding="6dp"
+                android:gravity="center_vertical"
+                android:minHeight="32dp"
+                android:text="@string/camasirhane_adi"
+                android:textColor="@color/kopuk_lacivert"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:drawableEndCompat="@drawable/ic_asagi"
+                app:drawableTint="@color/kopuk_lacivert" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bildirimButonu"
+            style="@style/Kopuk.IkonButon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/bildirimler"
+            app:icon="@drawable/ic_bildirim" />
+    </LinearLayout>
+
+    <!-- Kaydırılabilir orta alan -->
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Aktif yıkama kartı: tıklanınca Aktif Yıkama ekranı açılır -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/aktifYikamaKarti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:clickable="true"
+                android:focusable="true"
+                app:cardBackgroundColor="@color/kopuk_lacivert"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="18dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:gravity="center_vertical"
+                        android:orientation="horizontal">
+
+                        <View
+                            android:layout_width="8dp"
+                            android:layout_height="8dp"
+                            android:background="@drawable/bg_daire"
+                            android:backgroundTint="@color/kopuk_acik_mavi" />
+
+                        <TextView
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="8dp"
+                            android:layout_weight="1"
+                            android:text="@string/yikama_devam_ediyor"
+                            android:textColor="@color/senin_zemin"
+                            android:textSize="13sp"
+                            android:textStyle="bold" />
+
+                        <TextView
+                            android:id="@+id/aktifMakineAdi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/yazi_koyu_ikincil"
+                            android:textSize="13sp"
+                            tools:text="Yıkama 03" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="bottom"
+                        android:orientation="horizontal">
+
+                        <LinearLayout
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_weight="1"
+                            android:orientation="vertical">
+
+                            <TextView
+                                android:id="@+id/aktifKalanSure"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/white"
+                                android:textSize="34sp"
+                                android:textStyle="bold"
+                                tools:text="18 dk" />
+
+                            <TextView
+                                android:id="@+id/aktifProgram"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:textColor="@color/yazi_koyu_ikincil"
+                                android:textSize="13sp"
+                                tools:text="kaldı · Normal 40°C" />
+                        </LinearLayout>
+
+                        <TextView
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:drawablePadding="4dp"
+                            android:gravity="center_vertical"
+                            android:text="@string/detay"
+                            android:textColor="@color/white"
+                            android:textSize="13sp"
+                            android:textStyle="bold"
+                            app:drawableEndCompat="@drawable/ic_ileri"
+                            app:drawableTint="@color/white" />
+                    </LinearLayout>
+
+                    <com.google.android.material.progressindicator.LinearProgressIndicator
+                        android:id="@+id/aktifIlerleme"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:progress="60"
+                        app:indicatorColor="@color/kopuk_acik_mavi"
+                        app:trackColor="#29FFFFFF"
+                        app:trackCornerRadius="3dp"
+                        app:trackThickness="6dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Boş makine sayıları -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:orientation="horizontal">
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginEnd="6dp"
+                    android:layout_weight="1"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="14dp">
+
+                        <TextView
+                            android:id="@+id/bosYikamaSayisi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/bos_yazi"
+                            android:textSize="26sp"
+                            android:textStyle="bold"
+                            tools:text="2" />
+
+                        <TextView
+                            style="@style/Kopuk.Ikincil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/bos_yikama" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+
+                <com.google.android.material.card.MaterialCardView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="6dp"
+                    android:layout_weight="1"
+                    app:cardCornerRadius="18dp"
+                    app:cardElevation="0dp"
+                    app:strokeWidth="0dp">
+
+                    <LinearLayout
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:orientation="vertical"
+                        android:paddingHorizontal="16dp"
+                        android:paddingVertical="14dp">
+
+                        <TextView
+                            android:id="@+id/bosKurutmaSayisi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/bos_yazi"
+                            android:textSize="26sp"
+                            android:textStyle="bold"
+                            tools:text="2" />
+
+                        <TextView
+                            style="@style/Kopuk.Ikincil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/bos_kurutma" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+
+            <!-- Makineler başlığı -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="18dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Kopuk.Baslik"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/makineler" />
+
+                <TextView
+                    style="@style/Kopuk.Ikincil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/canli_guncellendi"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Filtre çipleri: aynı anda sadece biri seçili olabilir -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/filtreGrubu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:checkedChip="@+id/filtreTumu"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtreTumu"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_tumu" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtreYikama"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_yikama" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/filtreKurutma"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/filtre_kurutma" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Makine kartları (2 sütunlu ızgara). Kartlar item_makine.xml'den oluşur. -->
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/makineListesi"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:nestedScrollingEnabled="false"
+                tools:itemCount="6"
+                tools:listitem="@layout/item_makine" />
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Alt gezinme çubuğu -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/altMenu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:itemActiveIndicatorStyle="@style/Widget.Material3.BottomNavigationView.ActiveIndicator"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/alt_menu" />
+</LinearLayout>

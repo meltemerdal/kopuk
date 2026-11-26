@@ -1,0 +1,85 @@
+<resources>
+    <string name="app_name">Köpük</string>
+
+    <!-- Giriş -->
+    <string name="giris_slogan">Yurdundaki çamaşır makinelerini gör, sıranı ayır, bitince haberin olsun.</string>
+    <string name="giris_baslik">Giriş yap</string>
+    <string name="ogrenci_no">Öğrenci numarası</string>
+    <string name="sifre">Şifre</string>
+    <string name="giris_yap">Giriş yap</string>
+    <string name="qr_okut">Çamaşırhane QR kodunu okut</string>
+    <string name="kayit_ol">Hesabın yok mu? Yurt kodunla kayıt ol</string>
+    <string name="hata_ogrenci_no">Öğrenci numaranı yaz</string>
+    <string name="hata_sifre">Şifreni yaz</string>
+
+    <!-- Ana sayfa -->
+    <string name="merhaba">Merhaba,</string>
+    <string name="camasirhane_adi">A Blok · 3. Kat</string>
+    <string name="bildirimler">Bildirimler</string>
+    <string name="yikama_devam_ediyor">Yıkaman devam ediyor</string>
+    <string name="detay">Detay</string>
+    <string name="bos_yikama">boş yıkama makinesi</string>
+    <string name="bos_kurutma">boş kurutma makinesi</string>
+    <string name="makineler">Makineler</string>
+    <string name="canli_guncellendi">Canlı · az önce güncellendi</string>
+    <string name="filtre_tumu">Tümü</string>
+    <string name="filtre_yikama">Yıkama</string>
+    <string name="filtre_kurutma">Kurutma</string>
+    <string name="kalan_dk">%1$d dk</string>
+    <string name="kalan_dk_kaldi">%1$d dk kaldı</string>
+    <string name="aktif_alt_bilgi">kaldı · %1$s</string>
+    <string name="senin_kalan">Senin · %1$d dk kaldı</string>
+    <string name="hemen_kullanilabilir">Hemen kullanılabilir</string>
+    <string name="ariza_bildirildi">Arıza bildirildi</string>
+    <string name="arizali_makine_secilemez">Bu makine arızalı, şu an rezervasyon yapılamaz.</string>
+
+    <!-- Makine durumları -->
+    <string name="durum_bos">Boş</string>
+    <string name="durum_dolu">Dolu</string>
+    <string name="durum_senin">Senin</string>
+    <string name="durum_arizali">Arızalı</string>
+
+    <!-- Alt menü -->
+    <string name="menu_ana_sayfa">Ana Sayfa</string>
+    <string name="menu_rezervasyon">Rezervasyon</string>
+    <string name="menu_aktif">Aktif</string>
+    <string name="menu_profil">Profil</string>
+    <string name="yakinda">Bu ekran yakında eklenecek.</string>
+
+    <!-- Rezervasyon -->
+    <string name="geri">Geri</string>
+    <string name="rezervasyon_yap">Rezervasyon yap</string>
+    <string name="makine_konum">A Blok · 3. Kat · 8 kg</string>
+    <string name="program">Program</string>
+    <string name="gun">Gün</string>
+    <string name="saat">Saat</string>
+    <string name="dolu_saatler_aciklama">Gri saatler dolu</string>
+    <string name="kural_15_dk">Rezervasyon saatinden sonra 15 dk içinde makineyi başlatmazsan sıra bir sonraki kişiye geçer.</string>
+    <string name="onayla">Onayla</string>
+    <string name="saat_sec">saat seç</string>
+    <string name="once_saat_sec">Önce boş bir saat seç.</string>
+    <string name="rezervasyon_ozeti">%1$s · %2$s</string>
+    <string name="rezervasyon_alindi">Rezervasyon alındı: %1$s, %2$s</string>
+    <string name="gun_bugun">Bugün</string>
+    <string name="gun_yarin">Yarın</string>
+    <string name="gun_cuma">Cuma</string>
+
+    <!-- Aktif yıkama -->
+    <string name="ariza_bildir">Arıza bildir</string>
+    <string name="kalan_sure">Kalan süre</string>
+    <string name="bitis_saati">Bitiş %1$s</string>
+    <string name="yikama_bitti">Bitti!</string>
+    <string name="adim_yikama">Ön yıkama &amp; yıkama</string>
+    <string name="adim_durulama">Durulama</string>
+    <string name="adim_sikma">Sıkma</string>
+    <string name="tamamlandi">Tamamlandı</string>
+    <string name="su_an">Şu an</string>
+    <string name="yaklasik_8_dk">~8 dk</string>
+    <string name="bildirim_gonder">Bitince bildirim gönder</string>
+    <string name="bildirim_aciklama">5 dk kala ve bittiğinde</string>
+    <string name="bildirim_acik">Bildirim açık</string>
+    <string name="bildirim_kapali">Bildirim kapalı</string>
+    <string name="kural_10_dk">Yıkama bitince çamaşırlarını 10 dk içinde al. Sonrasında sıradaki kişi makineyi boşaltabilir.</string>
+    <string name="kurutma_ayir">Kurutma ayır</string>
+    <string name="ana_sayfa">Ana sayfa</string>
+</resources>

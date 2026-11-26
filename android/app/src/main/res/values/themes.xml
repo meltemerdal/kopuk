@@ -1,0 +1,59 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Uygulama teması. Tasarım açık renkli olduğu için Light tema kullanıyoruz. -->
+    <style name="Base.Theme.Kopuk" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/kopuk_mavi</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/kopuk_lacivert</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="android:colorBackground">@color/arka_plan</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.Kopuk" parent="Base.Theme.Kopuk" />
+
+    <!-- Ekranlarda tekrar eden yazı stilleri -->
+    <style name="Kopuk.Baslik" parent="">
+        <item name="android:textSize">18sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/kopuk_lacivert</item>
+    </style>
+
+    <style name="Kopuk.AltBaslik" parent="">
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/kopuk_lacivert</item>
+    </style>
+
+    <style name="Kopuk.Ikincil" parent="">
+        <item name="android:textSize">13sp</item>
+        <item name="android:textColor">@color/yazi_ikincil</item>
+    </style>
+
+    <style name="Kopuk.Rozet" parent="">
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:paddingStart">10dp</item>
+        <item name="android:paddingEnd">10dp</item>
+        <item name="android:paddingTop">4dp</item>
+        <item name="android:paddingBottom">4dp</item>
+        <item name="android:background">@drawable/bg_rozet</item>
+    </style>
+
+    <!-- Yuvarlak köşeli beyaz ikon butonu (geri, bildirim) -->
+    <style name="Kopuk.IkonButon" parent="Widget.Material3.Button.IconButton.Filled.Tonal">
+        <item name="backgroundTint">@color/white</item>
+        <item name="iconTint">@color/kopuk_lacivert</item>
+        <item name="iconSize">22dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Medium</item>
+    </style>
+
+    <!-- Seçilebilir çipler: seçiliyken lacivert, değilken beyaz -->
+    <style name="Kopuk.Cip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipBackgroundColor">@color/cip_zemin</item>
+        <item name="android:textColor">@color/cip_yazi</item>
+        <item name="chipStrokeWidth">0dp</item>
+        <item name="checkedIconVisible">false</item>
+        <item name="chipMinHeight">40dp</item>
+        <item name="shapeAppearance">@style/ShapeAppearance.Material3.Corner.Full</item>
+    </style>
+</resources>

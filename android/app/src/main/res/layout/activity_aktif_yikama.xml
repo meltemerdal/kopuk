@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aktif yıkama: dairesel ilerleme + geri sayım, adımlar, bildirim anahtarı, kurutma ayırma -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/arka_plan"
+    android:orientation="vertical"
+    tools:context=".AktifYikamaActivity">
+
+    <!-- Üst çubuk -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/geriButonu"
+            style="@style/Kopuk.IkonButon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/geri"
+            app:icon="@drawable/ic_geri" />
+
+        <TextView
+            android:id="@+id/makineAdi"
+            style="@style/Kopuk.Baslik"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            tools:text="Yıkama 03" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/arizaButonu"
+            style="@style/Kopuk.IkonButon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/ariza_bildir"
+            app:icon="@drawable/ic_bayrak" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_horizontal"
+            android:orientation="vertical">
+
+            <!-- Dairesel ilerleme göstergesi ve ortasındaki geri sayım -->
+            <FrameLayout
+                android:layout_width="232dp"
+                android:layout_height="232dp"
+                android:layout_marginTop="16dp">
+
+                <com.google.android.material.progressindicator.CircularProgressIndicator
+                    android:id="@+id/ilerlemeHalkasi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    app:indicatorColor="@color/kopuk_mavi"
+                    app:indicatorSize="224dp"
+                    app:trackColor="@color/cizgi"
+                    app:trackCornerRadius="8dp"
+                    app:trackThickness="16dp"
+                    tools:progress="60" />
+
+                <LinearLayout
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_gravity="center"
+                    android:gravity="center_horizontal"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/Kopuk.Ikincil"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/kalan_sure"
+                        android:textStyle="bold" />
+
+                    <TextView
+                        android:id="@+id/kalanSure"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:fontFeatureSettings="tnum"
+                        android:textColor="@color/kopuk_lacivert"
+                        android:textSize="48sp"
+                        android:textStyle="bold"
+                        tools:text="18:24" />
+
+                    <TextView
+                        android:id="@+id/bitisSaati"
+                        style="@style/Kopuk.Ikincil"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:text="Bitiş 19:43" />
+                </LinearLayout>
+            </FrameLayout>
+
+            <TextView
+                android:id="@+id/programBilgisi"
+                style="@style/Kopuk.Rozet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:backgroundTint="@color/senin_zemin"
+                android:paddingHorizontal="14dp"
+                android:paddingVertical="6dp"
+                android:textColor="@color/senin_yazi"
+                android:textSize="14sp"
+                tools:text="Normal · 40°C · 45 dk" />
+
+            <!-- Yıkama adımları -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:padding="16dp">
+
+                    <include
+                        android:id="@+id/adim1"
+                        layout="@layout/satir_adim" />
+
+                    <include
+                        android:id="@+id/adim2"
+                        layout="@layout/satir_adim"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp" />
+
+                    <include
+                        android:id="@+id/adim3"
+                        layout="@layout/satir_adim"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Bildirim anahtarı -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                app:cardCornerRadius="20dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <com.google.android.material.materialswitch.MaterialSwitch
+                    android:id="@+id/bildirimAnahtari"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="64dp"
+                    android:paddingHorizontal="16dp"
+                    android:text="@string/bildirim_gonder"
+                    android:textColor="@color/kopuk_lacivert"
+                    android:textSize="15sp"
+                    android:textStyle="bold" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- 10 dakika kuralı -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_yuvarlak_kutu"
+                android:backgroundTint="@color/bilgi_zemin"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginTop="1dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_bilgi"
+                    app:tint="@color/bilgi_yazi" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:lineSpacingMultiplier="1.15"
+                    android:text="@string/kural_10_dk"
+                    android:textColor="@color/bilgi_yazi"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Alt butonlar -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/cizgi" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/kurutmaButonu"
+            android:layout_width="0dp"
+            android:layout_height="56dp"
+            android:layout_weight="1"
+            android:text="@string/kurutma_ayir"
+            android:textSize="15sp"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/ic_kurutma"
+            app:iconGravity="textStart" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/anaSayfaButonu"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:layout_marginStart="10dp"
+            android:backgroundTint="@color/arka_plan"
+            android:text="@string/ana_sayfa"
+            android:textColor="@color/kopuk_lacivert"
+            android:textSize="15sp"
+            app:cornerRadius="16dp" />
+    </LinearLayout>
+</LinearLayout>

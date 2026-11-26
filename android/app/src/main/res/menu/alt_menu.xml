@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ana sayfadaki alt gezinme çubuğunun sekmeleri -->
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/menu_ana_sayfa"
+        android:icon="@drawable/ic_ev"
+        android:title="@string/menu_ana_sayfa" />
+    <item
+        android:id="@+id/menu_rezervasyon"
+        android:icon="@drawable/ic_takvim"
+        android:title="@string/menu_rezervasyon" />
+    <item
+        android:id="@+id/menu_aktif"
+        android:icon="@drawable/ic_saat"
+        android:title="@string/menu_aktif" />
+    <item
+        android:id="@+id/menu_profil"
+        android:icon="@drawable/ic_profil"
+        android:title="@string/menu_profil" />
+</menu>

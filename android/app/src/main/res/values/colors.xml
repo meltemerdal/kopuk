@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Köpük ana renkleri (tasarımdaki paletle aynı) -->
+    <color name="kopuk_lacivert">#0F1B2D</color>
+    <color name="kopuk_mavi">#2563EB</color>
+    <color name="kopuk_acik_mavi">#60A5FA</color>
+    <color name="arka_plan">#F4F6F9</color>
+    <color name="yazi_ikincil">#5B6676</color>
+    <color name="yazi_koyu_ikincil">#C7CEDA</color>
+    <color name="cizgi">#E3E8EF</color>
+
+    <!-- Makine durum renkleri: zemin + yazı -->
+    <color name="bos_zemin">#DCFCE7</color>
+    <color name="bos_yazi">#166534</color>
+    <color name="dolu_zemin">#FFEDD5</color>
+    <color name="dolu_yazi">#9A3412</color>
+    <color name="senin_zemin">#DBEAFE</color>
+    <color name="senin_yazi">#1E40AF</color>
+    <color name="arizali_zemin">#E5E7EB</color>
+    <color name="arizali_yazi">#374151</color>
+
+    <!-- Bilgi kutuları -->
+    <color name="uyari_zemin">#FFF7ED</color>
+    <color name="bilgi_zemin">#EFF6FF</color>
+    <color name="bilgi_yazi">#1E3A8A</color>
+</resources>

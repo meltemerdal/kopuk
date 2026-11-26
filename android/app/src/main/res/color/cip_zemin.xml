@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Çip zemini: seçiliyse lacivert, pasifse gri, değilse beyaz -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/kopuk_mavi" android:state_checked="true" />
+    <item android:color="@color/arizali_zemin" android:state_enabled="false" />
+    <item android:color="@color/white" />
+</selector>

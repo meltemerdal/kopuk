@@ -1,0 +1,11 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Şimdilik karanlık modda da açık tema kullanıyoruz (tasarım tek tema). -->
+    <style name="Base.Theme.Kopuk" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/kopuk_mavi</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorSecondaryContainer">@color/kopuk_lacivert</item>
+        <item name="colorOnSecondaryContainer">@color/white</item>
+        <item name="android:colorBackground">@color/arka_plan</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+</resources>

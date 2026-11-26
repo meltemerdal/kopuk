@@ -1,0 +1,312 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rezervasyon: makine bilgisi, program / gün / saat seçimi, alt kısımda özet ve onay -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/arka_plan"
+    android:orientation="vertical"
+    tools:context=".RezervasyonActivity">
+
+    <!-- Üst çubuk -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingTop="16dp"
+        android:paddingBottom="8dp">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/geriButonu"
+            style="@style/Kopuk.IkonButon"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/geri"
+            app:icon="@drawable/ic_geri" />
+
+        <TextView
+            style="@style/Kopuk.Baslik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="@string/rezervasyon_yap" />
+    </LinearLayout>
+
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingHorizontal="20dp"
+        android:paddingBottom="20dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
+
+            <!-- Seçilen makine -->
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal"
+                    android:padding="16dp">
+
+                    <ImageView
+                        android:id="@+id/makineIkonu"
+                        android:layout_width="56dp"
+                        android:layout_height="56dp"
+                        android:background="@drawable/bg_yuvarlak_kutu"
+                        android:importantForAccessibility="no"
+                        android:padding="12dp"
+                        tools:backgroundTint="@color/bos_zemin"
+                        tools:src="@drawable/ic_camasir"
+                        tools:tint="@color/bos_yazi" />
+
+                    <LinearLayout
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="14dp"
+                        android:layout_weight="1"
+                        android:orientation="vertical">
+
+                        <TextView
+                            android:id="@+id/makineAdi"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:textColor="@color/kopuk_lacivert"
+                            android:textSize="17sp"
+                            android:textStyle="bold"
+                            tools:text="Yıkama 02" />
+
+                        <TextView
+                            style="@style/Kopuk.Ikincil"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/makine_konum" />
+                    </LinearLayout>
+
+                    <TextView
+                        android:id="@+id/durumRozeti"
+                        style="@style/Kopuk.Rozet"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        tools:backgroundTint="@color/bos_zemin"
+                        tools:text="Boş"
+                        tools:textColor="@color/bos_yazi" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+
+            <!-- Program -->
+            <TextView
+                style="@style/Kopuk.AltBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="@string/program" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/programGrubu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:checkedChip="@+id/programNormal"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/programHizli"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hızlı · 30 dk"
+                    tools:ignore="HardcodedText" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/programNormal"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Normal · 45 dk"
+                    tools:ignore="HardcodedText" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/programYogun"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Yoğun kirli · 60 dk"
+                    tools:ignore="HardcodedText" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/programHassas"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hassas · 40 dk"
+                    tools:ignore="HardcodedText" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Gün -->
+            <TextView
+                style="@style/Kopuk.AltBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:text="@string/gun" />
+
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/gunGrubu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:checkedChip="@+id/gunBugun"
+                app:selectionRequired="true"
+                app:singleSelection="true">
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gunBugun"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gun_bugun" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gunYarin"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gun_yarin" />
+
+                <com.google.android.material.chip.Chip
+                    android:id="@+id/gunCuma"
+                    style="@style/Kopuk.Cip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/gun_cuma" />
+            </com.google.android.material.chip.ChipGroup>
+
+            <!-- Saat -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/Kopuk.AltBaslik"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/saat" />
+
+                <TextView
+                    style="@style/Kopuk.Ikincil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/dolu_saatler_aciklama"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Saat çipleri kodda (RezervasyonActivity) oluşturuluyor -->
+            <com.google.android.material.chip.ChipGroup
+                android:id="@+id/saatGrubu"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                app:singleSelection="true" />
+
+            <!-- 15 dakika kuralı -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:background="@drawable/bg_yuvarlak_kutu"
+                android:backgroundTint="@color/uyari_zemin"
+                android:orientation="horizontal"
+                android:padding="14dp">
+
+                <ImageView
+                    android:layout_width="18dp"
+                    android:layout_height="18dp"
+                    android:layout_marginTop="1dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_uyari"
+                    app:tint="@color/dolu_yazi" />
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="10dp"
+                    android:layout_weight="1"
+                    android:lineSpacingMultiplier="1.15"
+                    android:text="@string/kural_15_dk"
+                    android:textColor="@color/dolu_yazi"
+                    android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
+
+    <!-- Alt çubuk: özet + onay -->
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/cizgi" />
+
+    <LinearLayout
+        android:id="@+id/altCubuk"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="20dp"
+        android:paddingVertical="14dp">
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/ozetGunSaat"
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                tools:text="Bugün · 19:00" />
+
+            <TextView
+                android:id="@+id/ozetProgram"
+                style="@style/Kopuk.AltBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Normal · 45 dk" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/onaylaButonu"
+            android:layout_width="wrap_content"
+            android:layout_height="56dp"
+            android:text="@string/onayla"
+            android:textSize="15sp"
+            app:cornerRadius="16dp"
+            app:icon="@drawable/ic_tik"
+            app:iconGravity="end" />
+    </LinearLayout>
+</LinearLayout>

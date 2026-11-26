@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Aktif yıkama ekranındaki tek bir adım satırı: numara/tik dairesi, adım adı, durum -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:gravity="center_vertical"
+    android:orientation="horizontal">
+
+    <TextView
+        android:id="@+id/adimNumarasi"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:background="@drawable/bg_daire"
+        android:gravity="center"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        tools:backgroundTint="@color/bos_zemin"
+        tools:text="✓"
+        tools:textColor="@color/bos_yazi" />
+
+    <TextView
+        android:id="@+id/adimAdi"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_weight="1"
+        android:textColor="@color/kopuk_lacivert"
+        android:textSize="15sp"
+        tools:text="Durulama" />
+
+    <TextView
+        android:id="@+id/adimDurumu"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:textColor="@color/yazi_ikincil"
+        android:textSize="13sp"
+        tools:text="Şu an" />
+</LinearLayout>
