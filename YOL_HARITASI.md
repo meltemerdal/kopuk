@@ -8,9 +8,9 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 4.1 — Rezervasyon oluştur: Onayla → Firestore `rezervasyonlar`a kayıt (ekleme)
+> **Sıradaki adım:** 5.1 — Bildirim izni (Android 13+) ve bildirim kanalı
 >
-> _Not (3.2 konsol adımı):_ [`firebase/firestore.rules`](firebase/firestore.rules) dosyasını Firebase konsolunda Publish edip [`firebase/ornek-veriler.json`](firebase/ornek-veriler.json) içeriğindeki örnek `camasirhaneler` / `makineler` belgelerini konsoldan eklemeyi unutmayın.
+> _Not (konsol adımı):_ [`firebase/firestore.rules`](firebase/firestore.rules) dosyasının güncel halini (Aşama 3 + 4 kuralları) Firebase konsolunda Publish etmeyi ve [`firebase/ornek-veriler.json`](firebase/ornek-veriler.json) içeriğindeki örnek `camasirhaneler` / `makineler` belgelerini konsoldan eklemeyi unutmayın.
 
 ---
 
@@ -62,12 +62,18 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 ## Aşama 4 — Rezervasyon (ekle / listele / sil / güncelle)
 
-- [ ] 4.1 Rezervasyon oluştur: Onayla → Firestore `rezervasyonlar`a kayıt (ekleme)
-- [ ] 4.2 Dolu saatler Firestore'dan gelsin (örnek veri yerine)
-- [ ] 4.3 Aynı saate iki kişi rezervasyon yapamasın (transaction ile çakışma kontrolü)
-- [ ] 4.4 "Rezervasyonlarım" ekranı (listeleme)
-- [ ] 4.5 Rezervasyon iptali (silme)
-- [ ] 4.6 Rezervasyon saatini değiştirme (güncelleme)
+- [x] 4.1 Rezervasyon oluştur: Onayla → Firestore `rezervasyonlar`a kayıt (ekleme) — Doğukan, 27.11.2026
+  - `model/Rezervasyon.kt`, `veri/RezervasyonDeposu.kt` ve [`firebase/firestore.rules`](firebase/firestore.rules) `rezervasyonlar` kuralları eklendi
+- [x] 4.2 Dolu saatler Firestore'dan gelsin (örnek veri yerine) — Doğukan, 27.11.2026
+  - `RezervasyonDeposu.doluSaatleriDinle` ile makinenin seçili gündeki dolu saatleri canlı dinleniyor; bugünün geçmiş saatleri otomatik pasif oluyor
+- [x] 4.3 Aynı saate iki kişi rezervasyon yapamasın (transaction ile çakışma kontrolü) — Doğukan, 27.11.2026
+  - Belirleyici belge kimliği (`{camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}`) + Firestore transaction + `SlotDoluException` ile çakışma engellendi
+- [x] 4.4 "Rezervasyonlarım" ekranı (listeleme) — Doğukan, 27.11.2026
+  - `RezervasyonlarimActivity.kt`, `RezervasyonAdapter.kt`, `activity_rezervasyonlarim.xml`, `item_rezervasyon.xml`; alt menüdeki "Rezervasyon" sekmesinden açılır
+- [x] 4.5 Rezervasyon iptali (silme) — Doğukan, 27.11.2026
+  - Onay penceresiyle `RezervasyonDeposu.rezervasyonIptalEt` belgeyi Firestore'dan siler ve saati hemen boşa çıkarır
+- [x] 4.6 Rezervasyon saatini değiştirme (güncelleme) — Doğukan, 27.11.2026
+  - Atomik Firestore transaction ile yeni saat çakışma kontrolü yapılıp rezervasyon güncellenir; `RezervasyonMantigiTest.kt` birim testleri eklendi
 
 ## Aşama 5 — Cihaz özellikleri
 
@@ -111,3 +117,4 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 1.4 | Firestore güvenlik kuralları | Claude ile yazıldı, konsolda yayınlandı |
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
+| 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |

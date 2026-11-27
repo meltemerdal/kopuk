@@ -187,9 +187,14 @@ class MainActivity : AppCompatActivity() {
             MakineDurumu.SENIN ->
                 startActivity(Intent(this, AktifYikamaActivity::class.java))
             else -> {
-                // Hangi makine seçildiğini rezervasyon ekranına "extra" olarak gönderiyoruz.
+                // Hangi makine ve çamaşırhane seçildiğini rezervasyon ekranına "extra" olarak gönderiyoruz.
                 val intent = Intent(this, RezervasyonActivity::class.java)
                 intent.putExtra(RezervasyonActivity.EXTRA_MAKINE_ID, makine.id)
+                intent.putExtra(RezervasyonActivity.EXTRA_MAKINE_ADI, makine.ad)
+                intent.putExtra(
+                    RezervasyonActivity.EXTRA_CAMASIRHANE_ID,
+                    aktifCamasirhaneId ?: MakineDeposu.sonCamasirhaneId,
+                )
                 startActivity(intent)
             }
         }
@@ -200,14 +205,8 @@ class MainActivity : AppCompatActivity() {
             when (sekme.itemId) {
                 R.id.menu_ana_sayfa -> true
                 R.id.menu_rezervasyon -> {
-                    // İlk boş yıkama makinesi için rezervasyon ekranını aç.
-                    val bosMakine = MakineDeposu.makineleriGetir(MakineTuru.YIKAMA)
-                        .firstOrNull { it.durum == MakineDurumu.BOS }
-                    if (bosMakine != null) {
-                        makineTiklandi(bosMakine)
-                    } else {
-                        Toast.makeText(this, R.string.bos_yikama_yok, Toast.LENGTH_SHORT).show()
-                    }
+                    // Rezervasyonlarım ekranını aç (adım 4.4).
+                    startActivity(Intent(this, RezervasyonlarimActivity::class.java))
                     false // Sekme seçili kalmasın, ana sayfada kalıyoruz.
                 }
                 R.id.menu_aktif -> {

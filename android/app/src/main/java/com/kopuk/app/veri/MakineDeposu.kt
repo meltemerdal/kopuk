@@ -27,6 +27,10 @@ object MakineDeposu {
     /** Firestore'dan gelen en son makine listesi (canlı dinleme günceller). */
     private var sonMakineler: List<Makine> = emptyList()
 
+    /** Son dinlenen çamaşırhane kimliği (rezervasyon ekranında kullanılır). */
+    var sonCamasirhaneId: String = "a-blok"
+        private set
+
     /**
      * Kullanıcı profilindeki blok adını Firestore belge kimliğine çevirir (karar 3.1.1).
      * Örnek: "A Blok" → "a-blok", "C Blok" → "c-blok". Boşsa varsayılan "a-blok".
@@ -71,8 +75,9 @@ object MakineDeposu {
         aktifKullaniciId: String?,
         guncellendi: (List<Makine>) -> Unit,
         hataOldu: (Exception) -> Unit,
-    ): ListenerRegistration =
-        db.collection(KOLEKSIYON_CAMASIRHANELER)
+    ): ListenerRegistration {
+        sonCamasirhaneId = camasirhaneId
+        return db.collection(KOLEKSIYON_CAMASIRHANELER)
             .document(camasirhaneId)
             .collection(ALT_KOLEKSIYON_MAKINELER)
             .orderBy("sira")
@@ -88,6 +93,7 @@ object MakineDeposu {
                 sonMakineler = liste
                 guncellendi(liste)
             }
+    }
 
     private fun belgeyiMakineyeCevir(
         belge: DocumentSnapshot,

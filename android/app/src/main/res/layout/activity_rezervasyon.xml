@@ -29,6 +29,7 @@
             app:icon="@drawable/ic_geri" />
 
         <TextView
+            android:id="@+id/ekranBaslik"
             style="@style/Kopuk.Baslik"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -93,6 +94,7 @@
                             tools:text="Yıkama 02" />
 
                         <TextView
+                            android:id="@+id/makineKonum"
                             style="@style/Kopuk.Ikincil"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"

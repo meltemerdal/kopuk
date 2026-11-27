@@ -42,6 +42,30 @@ service cloud.firestore {
       }
     }
 
+    // rezervasyonlar/{rezervasyonId}: tüm rezervasyonlar (adım 4.1–4.6)
+    // Belge kimliği: {camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}
+    match /rezervasyonlar/{rezervasyonId} {
+      // Giriş yapmış herkes okuyabilir (bir makinenin dolu saatlerini görmek için).
+      allow read: if girisYapmis();
+
+      // Yeni rezervasyon sadece kendi kullanıcı kimliği (uid) ile oluşturulabilir.
+      allow create: if girisYapmis()
+        && request.resource.data.kullaniciId == request.auth.uid;
+
+      // Güncelleme: ya belgenin sahibi kendi rezervasyonunu günceller
+      // ya da daha önce IPTAL / SURESI_DOLDU olmuş bir saat slotunun üzerine yeni rezervasyon yazılır.
+      allow update: if girisYapmis() && (
+        (resource.data.kullaniciId == request.auth.uid
+          && request.resource.data.kullaniciId == request.auth.uid)
+        || (resource.data.durum in ['IPTAL', 'SURESI_DOLDU']
+          && request.resource.data.kullaniciId == request.auth.uid)
+      );
+
+      // İptal (silme) sadece rezervasyonun sahibi tarafından yapılabilir.
+      allow delete: if girisYapmis()
+        && resource.data.kullaniciId == request.auth.uid;
+    }
+
     // Yukarıda izin verilmeyen her şey kapalı (Firestore'da varsayılan budur).
   }
 }

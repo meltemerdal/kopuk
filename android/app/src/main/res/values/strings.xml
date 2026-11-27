@@ -98,19 +98,40 @@
     <string name="geri">Geri</string>
     <string name="rezervasyon_yap">Rezervasyon yap</string>
     <string name="makine_konum">A Blok · 3. Kat · 8 kg</string>
+    <string name="makine_konum_dinamik">%1$s · %2$d kg</string>
     <string name="program">Program</string>
     <string name="gun">Gün</string>
     <string name="saat">Saat</string>
     <string name="dolu_saatler_aciklama">Gri saatler dolu</string>
     <string name="kural_15_dk">Rezervasyon saatinden sonra 15 dk içinde makineyi başlatmazsan sıra bir sonraki kişiye geçer.</string>
     <string name="onayla">Onayla</string>
+    <string name="guncelle">Güncelle</string>
     <string name="saat_sec">saat seç</string>
     <string name="once_saat_sec">Önce boş bir saat seç.</string>
+    <string name="hata_oturum_yok">Oturum bulunamadı, lütfen tekrar giriş yap.</string>
     <string name="rezervasyon_ozeti">%1$s · %2$s</string>
     <string name="rezervasyon_alindi">Rezervasyon alındı: %1$s, %2$s</string>
+    <string name="rezervasyon_guncellendi">Rezervasyon güncellendi: %1$s, %2$s</string>
+    <string name="rezervasyon_slot_dolu">Bu saat az önce başka biri tarafından alındı, başka bir saat seç.</string>
     <string name="gun_bugun">Bugün</string>
     <string name="gun_yarin">Yarın</string>
     <string name="gun_cuma">Cuma</string>
+
+    <!-- Rezervasyonlarım -->
+    <string name="rezervasyonlarim_baslik">Rezervasyonlarım</string>
+    <string name="rezervasyon_yok_baslik">Henüz rezervasyonun yok</string>
+    <string name="rezervasyon_yok_aciklama">Ana sayfadan boş bir makine seçerek hemen sıra ayırabilirsin.</string>
+    <string name="rezervasyon_program_sure">%1$s · %2$d dk</string>
+    <string name="saati_degistir">Saati değiştir</string>
+    <string name="iptal_et">İptal et</string>
+    <string name="rezervasyon_iptal_baslik">Rezervasyon iptal edilsin mi?</string>
+    <string name="rezervasyon_iptal_mesaj">%1$s için ayırdığın saat boşa çıkacak.</string>
+    <string name="rezervasyon_iptal_edildi">Rezervasyon iptal edildi.</string>
+    <string name="rez_durum_bekliyor">Bekliyor</string>
+    <string name="rez_durum_basladi">Başladı</string>
+    <string name="rez_durum_tamamlandi">Tamamlandı</string>
+    <string name="rez_durum_iptal">İptal</string>
+    <string name="rez_durum_suresi_doldu">Süresi doldu</string>
 
     <!-- Aktif yıkama -->
     <string name="ariza_bildir">Arıza bildir</string>
