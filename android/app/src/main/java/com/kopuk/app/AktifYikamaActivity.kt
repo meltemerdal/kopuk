@@ -47,10 +47,13 @@ class AktifYikamaActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.main.sistemCubuklarinaGoreBoslukVer()
 
-        binding.makineAdi.text = MakineDeposu.benimMakinem()?.ad ?: "Yıkama 03"
-        binding.programBilgisi.text = "Normal · 40°C · $TOPLAM_DAKIKA dk"
+        val benimMakinem = MakineDeposu.benimMakinem()
+        binding.makineAdi.text = benimMakinem?.ad ?: "Yıkama 03"
+        binding.programBilgisi.text = benimMakinem?.program ?: "Normal · 40°C · $TOPLAM_DAKIKA dk"
 
-        if (bitisZamani == 0L) {
+        if (benimMakinem?.bitisMs != null) {
+            bitisZamani = benimMakinem.bitisMs
+        } else if (bitisZamani == 0L) {
             bitisZamani = System.currentTimeMillis() + (18 * 60 + 24) * 1000L
         }
 

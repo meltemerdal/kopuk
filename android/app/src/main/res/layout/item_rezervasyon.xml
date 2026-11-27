@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Rezervasyonlarım listesindeki tek bir rezervasyon kartı -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Üst satır: makine adı + durum rozeti -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/makineAdi"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:textColor="@color/kopuk_lacivert"
+                android:textSize="17sp"
+                android:textStyle="bold"
+                tools:text="Yıkama 02" />
+
+            <TextView
+                android:id="@+id/durumRozeti"
+                style="@style/Kopuk.Rozet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:backgroundTint="@color/senin_zemin"
+                tools:text="Bekliyor"
+                tools:textColor="@color/senin_yazi" />
+        </LinearLayout>
+
+        <!-- Tarih ve saat -->
+        <TextView
+            android:id="@+id/tarihSaat"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="8dp"
+            android:textColor="@color/kopuk_lacivert"
+            android:textSize="15sp"
+            android:textStyle="bold"
+            tools:text="27 Kas · 19:00" />
+
+        <!-- Program ve süre -->
+        <TextView
+            android:id="@+id/programBilgisi"
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            tools:text="Normal · 45 dk" />
+
+        <!-- İşlem butonları (sadece BEKLIYOR durumunda görünür) -->
+        <LinearLayout
+            android:id="@+id/islemSatiri"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:orientation="horizontal">
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/saatDegistirButonu"
+                style="@style/Widget.Material3.Button.TonalButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_marginEnd="8dp"
+                android:layout_weight="1"
+                android:text="@string/saati_degistir"
+                android:textSize="13sp"
+                app:cornerRadius="12dp" />
+
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/iptalButonu"
+                style="@style/Widget.Material3.Button.OutlinedButton"
+                android:layout_width="0dp"
+                android:layout_height="44dp"
+                android:layout_weight="1"
+                android:text="@string/iptal_et"
+                android:textColor="@color/dolu_yazi"
+                android:textSize="13sp"
+                app:cornerRadius="12dp"
+                app:strokeColor="@color/cizgi" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

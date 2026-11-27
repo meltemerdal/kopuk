@@ -36,6 +36,9 @@
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity
+            android:name=".RezervasyonlarimActivity"
+            android:exported="false" />
+        <activity
             android:name=".AktifYikamaActivity"
             android:exported="false" />
     </application>
