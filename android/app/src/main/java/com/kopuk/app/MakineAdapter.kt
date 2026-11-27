@@ -43,9 +43,9 @@ class MakineAdapter(
 
     /** Durum başına rozet yazısı ve renkleri. */
     private data class DurumGorunumu(
-        @StringRes val yazi: Int,
-        @ColorRes val zemin: Int,
-        @ColorRes val renk: Int,
+        @param:StringRes val yazi: Int,
+        @param:ColorRes val zemin: Int,
+        @param:ColorRes val renk: Int,
     )
 
     private fun gorunumSec(durum: MakineDurumu) = when (durum) {

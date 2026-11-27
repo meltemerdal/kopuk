@@ -65,6 +65,11 @@
     <string name="bos_kurutma">boş kurutma makinesi</string>
     <string name="makineler">Makineler</string>
     <string name="canli_guncellendi">Canlı · az önce güncellendi</string>
+    <string name="canli_yukleniyor">Makineler yükleniyor…</string>
+    <string name="canli_saat">Canlı · %1$s</string>
+    <string name="canli_hata">Bağlantı hatası</string>
+    <string name="makine_listesi_bos">Bu blokta henüz makine yok</string>
+    <string name="bos_yikama_yok">Şu an boş yıkama makinesi yok.</string>
     <string name="filtre_tumu">Tümü</string>
     <string name="filtre_yikama">Yıkama</string>
     <string name="filtre_kurutma">Kurutma</string>

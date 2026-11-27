@@ -8,7 +8,9 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 3.2 — Örnek çamaşırhane ve makineleri Firestore'a ekle (`camasirhaneler` / `makineler` ve okuma kuralları)
+> **Sıradaki adım:** 4.1 — Rezervasyon oluştur: Onayla → Firestore `rezervasyonlar`a kayıt (ekleme)
+>
+> _Not (3.2 konsol adımı):_ [`firebase/firestore.rules`](firebase/firestore.rules) dosyasını Firebase konsolunda Publish edip [`firebase/ornek-veriler.json`](firebase/ornek-veriler.json) içeriğindeki örnek `camasirhaneler` / `makineler` belgelerini konsoldan eklemeyi unutmayın.
 
 ---
 
@@ -51,9 +53,12 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 - [x] 3.1 Veri yapısını tasarla ve `docs/veri-yapisi.md` dosyasına yaz (koleksiyonlar, alanlar) — Meltem (taslak, 26.11.2026), Doğukan (onay, 27.11.2026)
   - 4 karar onaylandı: blok başına çamaşırhane (`a-blok`…), `SENIN`/kalan süre istemcide hesaplanır, rezervasyon ID `{camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}`, QR `kopuk://makine/{camasirhaneId}/{makineId}`
-- [ ] 3.2 Örnek çamaşırhane ve makineleri Firestore'a ekle
-- [ ] 3.3 `MakineDeposu`'nu Firestore'a bağla, ana sayfa listesi Firestore'dan gelsin
-- [ ] 3.4 Canlı güncelleme: makine durumu değişince liste kendiliğinden yenilensin
+- [x] 3.2 Örnek çamaşırhane ve makineleri Firestore'a ekle — Doğukan, 27.11.2026
+  - [`firebase/firestore.rules`](firebase/firestore.rules) dosyasına `camasirhaneler` ve `makineler` okuma kuralları eklendi; örnek veri şeması [`firebase/ornek-veriler.json`](firebase/ornek-veriler.json) dosyasına yazıldı (konsoldan Publish + veri girişi yapılacak)
+- [x] 3.3 `MakineDeposu`'nu Firestore'a bağla, ana sayfa listesi Firestore'dan gelsin — Doğukan, 27.11.2026
+  - `model/Camasirhane.kt`, `model/Makine.kt` (`SENIN`, kalan dakika ve ilerleme yüzdesi hesapları), `veri/MakineDeposu.kt` Firestore entegrasyonu ve `MakineMantigiTest.kt` birim testleri eklendi
+- [x] 3.4 Canlı güncelleme: makine durumu değişince liste kendiliğinden yenilensin — Doğukan, 27.11.2026
+  - `MainActivity` `onStart`/`onStop` yaşam döngüsüne bağlı `addSnapshotListener` ile canlı güncelleme ve `AktifYikamaActivity` Firestore `bitisMs` desteği eklendi
 
 ## Aşama 4 — Rezervasyon (ekle / listele / sil / güncelle)
 
@@ -105,3 +110,4 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 1.3 | Firebase Gradle ayarları ve Kotlin sürüm uyumsuzluğunun teşhisi | Claude ile yapıldı; derleme ve deneme Android Studio'da |
 | 1.4 | Firestore güvenlik kuralları | Claude ile yazıldı, konsolda yayınlandı |
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
+| 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |

@@ -268,6 +268,7 @@
                     android:text="@string/makineler" />
 
                 <TextView
+                    android:id="@+id/canliDurum"
                     style="@style/Kopuk.Ikincil"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

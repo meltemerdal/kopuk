@@ -25,9 +25,21 @@ service cloud.firestore {
       return girisYapmis() && request.auth.uid == kullaniciId;
     }
 
-    // kullanicilar/{kullaniciId}: her kullanıcının profil bilgileri (ad, öğrenci no, yurt/blok)
+    // kullanicilar/{kullaniciId}: her kullanıcının profil bilgileri (ad, kullanıcı adı, blok, kat)
     match /kullanicilar/{kullaniciId} {
       allow read, write: if kendisi(kullaniciId);
+    }
+
+    // camasirhaneler/{camasirhaneId}: her blokun çamaşırhanesi (adım 3.2)
+    // Giriş yapmış tüm öğrenciler okuyabilir; ekleme/silme sadece Firebase konsolundan yapılır.
+    match /camasirhaneler/{camasirhaneId} {
+      allow read: if girisYapmis();
+
+      // camasirhaneler/{camasirhaneId}/makineler/{makineId}: o çamaşırhanedeki makineler (adım 3.2)
+      // Yazma kuralı QR ile başlatma / arıza bildirimi adımlarında (6.1, 6.5) açılacak.
+      match /makineler/{makineId} {
+        allow read: if girisYapmis();
+      }
     }
 
     // Yukarıda izin verilmeyen her şey kapalı (Firestore'da varsayılan budur).
