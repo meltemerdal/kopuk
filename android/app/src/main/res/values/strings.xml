@@ -151,4 +151,39 @@
     <string name="kural_10_dk">Yıkama bitince çamaşırlarını 10 dk içinde al. Sonrasında sıradaki kişi makineyi boşaltabilir.</string>
     <string name="kurutma_ayir">Kurutma ayır</string>
     <string name="ana_sayfa">Ana sayfa</string>
+
+    <!-- Bildirimler (Aşama 5.1, 5.2, 6.4) -->
+    <string name="bildirim_kanal_adi">Yıkama Bildirimleri</string>
+    <string name="bildirim_kanal_aciklama">Yıkama bitmeden 5 dk önce, bitince ve unutulan çamaşır hatırlatmaları</string>
+    <string name="bildirim_izni_gerekli">Hatırlatma alabilmek için bildirim izni vermelisin.</string>
+    <string name="bildirim_5dk_baslik">%1$s · 5 dk kaldı</string>
+    <string name="bildirim_5dk_icerik">Yıkaman neredeyse bitti, birazdan çamaşırhaneye inebilirsin.</string>
+    <string name="bildirim_bitti_baslik">%1$s bitti!</string>
+    <string name="bildirim_bitti_icerik">Çamaşırların hazır. İstersen hemen boş bir kurutma makinesi ayırabilirsin.</string>
+    <string name="bildirim_unutulan_baslik">%1$s · Çamaşırların bekliyor</string>
+    <string name="bildirim_unutulan_icerik">Yıkama 10 dakika önce bitti. Sıradaki arkadaşın için makineyi boşaltabilirsin.</string>
+
+    <!-- QR Kod & Başlatma (Aşama 5.3, 6.1, 6.2) -->
+    <string name="qr_okut_baslat">QR Okut &amp; Başlat</string>
+    <string name="qr_tarama_ipucu">%1$s üzerindeki QR kodu okut</string>
+    <string name="qr_tarama_genel_ipucu">Makine üzerindeki Köpük QR kodunu okut</string>
+    <string name="qr_gecersiz">Geçersiz QR kod. Makine üzerindeki Köpük etiketini okut.</string>
+    <string name="qr_yanlis_makine">Bu QR kod %1$s makinesine ait değil.</string>
+    <string name="qr_makine_baslatildi">%1$s başlatıldı! İyi yıkamalar.</string>
+    <string name="qr_giris_sonrasi_mesaj">%1$s / %2$s QR okundu. Başlatmak için giriş yap.</string>
+    <string name="rezervasyon_15dk_doldu">15 dakika kuralı nedeniyle bu rezervasyonun süresi doldu.</string>
+
+    <!-- Kurutma zinciri (Aşama 6.3) -->
+    <string name="kurutma_zinciri_baslik">Yıkaman bitti! Kurutma ayır?</string>
+    <string name="kurutma_zinciri_mesaj">%1$s şu an boş. Çamaşırlarını hemen kurutmak için sıra ayırmak ister misin?</string>
+
+    <!-- Arıza bildirimi (Aşama 6.5) -->
+    <string name="ariza_aciklama_bilgi">Bildirimin kaydedilecek ve diğer öğrencilerin mağdur olmaması için makine Arızalı görünecek.</string>
+    <string name="ariza_aciklama_ipucu">Arızayı kısaca anlat (ör. su boşaltmıyor, kapak kilitlenmiyor)</string>
+    <string name="ariza_fotograf_ekle">Fotoğraf çek (isteğe bağlı)</string>
+    <string name="ariza_fotograf_degistir">Fotoğrafı yeniden çek</string>
+    <string name="ariza_fotograf_onizleme">Arıza fotoğrafı önizlemesi</string>
+    <string name="ariza_gonder">Arızayı bildir</string>
+    <string name="hata_ariza_aciklama">En az 5 karakterlik bir açıklama yaz</string>
+    <string name="ariza_gonderildi">Arıza bildirildi, makine listede Arızalı olarak güncellendi.</string>
 </resources>

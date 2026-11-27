@@ -19,6 +19,7 @@ import java.util.Locale
  * Rezervasyonlarım ekranındaki kart listesi adaptörü (adım 4.4, 4.5, 4.6).
  */
 class RezervasyonAdapter(
+    private val qrBaslatTiklandi: (Rezervasyon) -> Unit,
     private val saatDegistirTiklandi: (Rezervasyon) -> Unit,
     private val iptalTiklandi: (Rezervasyon) -> Unit,
 ) : RecyclerView.Adapter<RezervasyonAdapter.RezervasyonViewHolder>() {
@@ -88,6 +89,7 @@ class RezervasyonAdapter(
             )
 
             binding.islemSatiri.isVisible = rezervasyon.degistirilebilirMi
+            binding.qrBaslatButonu.setOnClickListener { qrBaslatTiklandi(rezervasyon) }
             binding.saatDegistirButonu.setOnClickListener { saatDegistirTiklandi(rezervasyon) }
             binding.iptalButonu.setOnClickListener { iptalTiklandi(rezervasyon) }
         }

@@ -17,6 +17,12 @@ import java.util.Date
 /** Seçilen makine ve saat başka bir öğrenci tarafından zaten alınmışsa fırlatılır (adım 4.3). */
 class SlotDoluException : Exception("Seçilen saat zaten dolu.")
 
+/** Okutulan QR kod, başlatılmak istenen rezervasyonun makinesiyle eşleşmiyorsa fırlatılır (adım 6.1). */
+class QrEslesmiyorException : Exception("Okutulan QR kod bu makineye ait değil.")
+
+/** 15 dakika kuralı nedeniyle rezervasyon süresi dolmuşsa fırlatılır (adım 6.2). */
+class RezervasyonSuresiDolduException : Exception("Rezervasyon süresi (15 dk) dolduğu için başlatılamaz.")
+
 /**
  * Rezervasyonların Firestore'daki tek giriş noktası (adım 4.1 – 4.6).
  *
@@ -54,7 +60,8 @@ object RezervasyonDeposu {
             val mevcut = transaction.get(ref)
             if (mevcut.exists()) {
                 val mevcutDurum = Rezervasyon.durumCozumle(mevcut.getString("durum"))
-                if (Rezervasyon.slotuDoluTutarMi(mevcutDurum)) {
+                val mevcutBaslangic = mevcut.getTimestamp("baslangic")?.toDate()?.time ?: 0L
+                if (Rezervasyon.slotuDoluTutarMi(mevcutDurum, mevcutBaslangic)) {
                     throw SlotDoluException()
                 }
             }
@@ -115,7 +122,8 @@ object RezervasyonDeposu {
             val hedefBelge = transaction.get(yeniRef)
             if (hedefBelge.exists()) {
                 val hedefDurum = Rezervasyon.durumCozumle(hedefBelge.getString("durum"))
-                if (Rezervasyon.slotuDoluTutarMi(hedefDurum)) {
+                val hedefBaslangic = hedefBelge.getTimestamp("baslangic")?.toDate()?.time ?: 0L
+                if (Rezervasyon.slotuDoluTutarMi(hedefDurum, hedefBaslangic)) {
                     throw SlotDoluException()
                 }
             }
@@ -142,6 +150,74 @@ object RezervasyonDeposu {
         db.collection(KOLEKSIYON).document(rezervasyonId).delete()
 
     /**
+     * Adım 6.1 + 6.2: Makinenin üzerindeki QR kodu doğrulayarak yıkamayı/kurutmayı başlatır.
+     * Tek bir atomik Firestore transaction içinde:
+     * 1) Rezervasyonun süresi (15 dk kuralı) dolmadıysa durumunu `BASLADI` yapar.
+     * 2) Makinenin durumunu `DOLU`, `kullananId`, `program`, `baslangic` ve `bitis` alanlarıyla günceller.
+     * Dönen Long değeri programın bitiş zamanıdır (milisaniye).
+     */
+    fun qrIleMakineyiBaslat(
+        rezervasyon: Rezervasyon,
+        qrCamasirhaneId: String,
+        qrMakineId: String,
+        aktifKullaniciId: String,
+    ): Task<Long> {
+        val simdiMs = System.currentTimeMillis()
+        if (!qrCamasirhaneId.equals(rezervasyon.camasirhaneId, ignoreCase = true) ||
+            !qrMakineId.equals(rezervasyon.makineId, ignoreCase = true)
+        ) {
+            return com.google.android.gms.tasks.Tasks.forException(QrEslesmiyorException())
+        }
+        if (Rezervasyon.suresiDolduMu(rezervasyon.durum, rezervasyon.baslangicMs, simdiMs)) {
+            db.collection(KOLEKSIYON).document(rezervasyon.id)
+                .update("durum", RezervasyonDurumu.SURESI_DOLDU.name)
+            return com.google.android.gms.tasks.Tasks.forException(RezervasyonSuresiDolduException())
+        }
+
+        val rezRef = db.collection(KOLEKSIYON).document(rezervasyon.id)
+        val makineRef = db.collection("camasirhaneler")
+            .document(rezervasyon.camasirhaneId)
+            .collection("makineler")
+            .document(rezervasyon.makineId)
+
+        val bitisMs = simdiMs + rezervasyon.sureDakika * 60_000L
+        val baslangicTs = Timestamp(Date(simdiMs))
+        val bitisTs = Timestamp(Date(bitisMs))
+
+        return db.runTransaction { transaction ->
+            val rezBelge = transaction.get(rezRef)
+            if (!rezBelge.exists()) {
+                throw IllegalStateException("Rezervasyon bulunamadı.")
+            }
+            val guncelDurum = Rezervasyon.durumCozumle(rezBelge.getString("durum"))
+            val guncelBaslangic = rezBelge.getTimestamp("baslangic")?.toDate()?.time ?: rezervasyon.baslangicMs
+            if (Rezervasyon.suresiDolduMu(guncelDurum, guncelBaslangic, simdiMs)) {
+                transaction.update(rezRef, "durum", RezervasyonDurumu.SURESI_DOLDU.name)
+                throw RezervasyonSuresiDolduException()
+            }
+
+            transaction.update(
+                rezRef,
+                mapOf(
+                    "durum" to RezervasyonDurumu.BASLADI.name,
+                    "baslangic" to baslangicTs,
+                ),
+            )
+            transaction.update(
+                makineRef,
+                mapOf(
+                    "durum" to "DOLU",
+                    "kullananId" to aktifKullaniciId,
+                    "program" to "${rezervasyon.program} · ${rezervasyon.sureDakika} dk",
+                    "baslangic" to baslangicTs,
+                    "bitis" to bitisTs,
+                ),
+            )
+            bitisMs
+        }
+    }
+
+    /**
      * Bir makinenin seçili gündeki dolu saatlerini ("17:00", "18:00"…) canlı dinler (adım 4.2).
      * [haricTutulanId]: saat değiştirme ekranında kullanıcının kendi mevcut saatini pasif yapmamak için.
      */
@@ -161,16 +237,15 @@ object RezervasyonDeposu {
                     return@addSnapshotListener
                 }
                 val bolge = ZoneId.systemDefault()
+                val simdiMs = System.currentTimeMillis()
                 val doluSaatler = anlik?.documents
                     ?.asSequence()
                     ?.filter { it.id != haricTutulanId }
                     ?.filter { it.getString("camasirhaneId") == camasirhaneId }
-                    ?.filter {
-                        val durum = Rezervasyon.durumCozumle(it.getString("durum"))
-                        Rezervasyon.slotuDoluTutarMi(durum)
-                    }
                     ?.mapNotNull { belge ->
                         val ms = belge.getTimestamp("baslangic")?.toDate()?.time ?: return@mapNotNull null
+                        val durum = Rezervasyon.durumCozumle(belge.getString("durum"))
+                        if (!Rezervasyon.slotuDoluTutarMi(durum, ms, simdiMs)) return@mapNotNull null
                         val tarihSaat = Instant.ofEpochMilli(ms).atZone(bolge).toLocalDateTime()
                         if (tarihSaat.toLocalDate() == tarih) tarihSaat.format(SAAT_BICIMI) else null
                     }
@@ -192,8 +267,18 @@ object RezervasyonDeposu {
                     hataOldu(hata)
                     return@addSnapshotListener
                 }
+                val simdiMs = System.currentTimeMillis()
                 val liste = anlik?.documents
                     ?.mapNotNull(::belgeyiRezervasyonaCevir)
+                    ?.map { rez ->
+                        val guncelDurum = rez.efektifDurum(simdiMs)
+                        if (guncelDurum != rez.durum && guncelDurum == RezervasyonDurumu.SURESI_DOLDU) {
+                            // 15 dk kuralı dolan kendi rezervasyonunu arka planda işaretle (adım 6.2).
+                            db.collection(KOLEKSIYON).document(rez.id)
+                                .update("durum", RezervasyonDurumu.SURESI_DOLDU.name)
+                        }
+                        rez.copy(durum = guncelDurum)
+                    }
                     ?.sortedBy { it.baslangicMs }
                     .orEmpty()
                 guncellendi(liste)

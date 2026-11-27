@@ -128,6 +128,10 @@ object MakineDeposu {
     /** Kullanıcının şu an çalışan makinesi (yoksa null). */
     fun benimMakinem(): Makine? = sonMakineler.find { it.durum == MakineDurumu.SENIN }
 
+    /** Adım 6.3: Yıkama bitince önerilecek ilk boş kurutma makinesi (yoksa null). */
+    fun ilkBosKurutma(): Makine? =
+        sonMakineler.firstOrNull { it.tur == MakineTuru.KURUTMA && it.durum == MakineDurumu.BOS }
+
     fun bosSayisi(tur: MakineTuru): Int =
         sonMakineler.count { it.tur == tur && it.durum == MakineDurumu.BOS }
 

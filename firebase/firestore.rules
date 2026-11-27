@@ -35,14 +35,16 @@ service cloud.firestore {
     match /camasirhaneler/{camasirhaneId} {
       allow read: if girisYapmis();
 
-      // camasirhaneler/{camasirhaneId}/makineler/{makineId}: o çamaşırhanedeki makineler (adım 3.2)
-      // Yazma kuralı QR ile başlatma / arıza bildirimi adımlarında (6.1, 6.5) açılacak.
+      // camasirhaneler/{camasirhaneId}/makineler/{makineId}: o çamaşırhanedeki makineler (adım 3.2, 6.1, 6.5)
+      // Ekleme/silme sadece konsoldan; güncelleme QR ile başlatma (DOLU) ve arıza bildirimi (ARIZALI) için.
       match /makineler/{makineId} {
         allow read: if girisYapmis();
+        allow update: if girisYapmis()
+          && request.resource.data.durum in ['BOS', 'DOLU', 'ARIZALI'];
       }
     }
 
-    // rezervasyonlar/{rezervasyonId}: tüm rezervasyonlar (adım 4.1–4.6)
+    // rezervasyonlar/{rezervasyonId}: tüm rezervasyonlar (adım 4.1–4.6, 6.1–6.2)
     // Belge kimliği: {camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}
     match /rezervasyonlar/{rezervasyonId} {
       // Giriş yapmış herkes okuyabilir (bir makinenin dolu saatlerini görmek için).
@@ -52,18 +54,29 @@ service cloud.firestore {
       allow create: if girisYapmis()
         && request.resource.data.kullaniciId == request.auth.uid;
 
-      // Güncelleme: ya belgenin sahibi kendi rezervasyonunu günceller
-      // ya da daha önce IPTAL / SURESI_DOLDU olmuş bir saat slotunun üzerine yeni rezervasyon yazılır.
+      // Güncelleme:
+      // 1) Belgenin sahibi kendi rezervasyonunu günceller (saat değiştirme, QR ile başlatma, süre dolumu)
+      // 2) IPTAL / SURESI_DOLDU olmuş ya da 15 dk kuralı dolmuş (BEKLIYOR + 15 dk geçmiş) slotu başka öğrenci alabilir
       allow update: if girisYapmis() && (
         (resource.data.kullaniciId == request.auth.uid
           && request.resource.data.kullaniciId == request.auth.uid)
         || (resource.data.durum in ['IPTAL', 'SURESI_DOLDU']
+          && request.resource.data.kullaniciId == request.auth.uid)
+        || (resource.data.durum == 'BEKLIYOR'
+          && request.time > resource.data.baslangic + duration.value(15, 'm')
           && request.resource.data.kullaniciId == request.auth.uid)
       );
 
       // İptal (silme) sadece rezervasyonun sahibi tarafından yapılabilir.
       allow delete: if girisYapmis()
         && resource.data.kullaniciId == request.auth.uid;
+    }
+
+    // arizaBildirimleri/{bildirimId}: makine arıza bildirimleri (adım 6.5)
+    match /arizaBildirimleri/{bildirimId} {
+      allow read: if girisYapmis();
+      allow create: if girisYapmis()
+        && request.resource.data.kullaniciId == request.auth.uid;
     }
 
     // Yukarıda izin verilmeyen her şey kapalı (Firestore'da varsayılan budur).
