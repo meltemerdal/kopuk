@@ -8,9 +8,9 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 5.1 — Bildirim izni (Android 13+) ve bildirim kanalı
+> **Sıradaki adım:** 7.1 — Boş liste, internet yok, yükleniyor durumları
 >
-> _Not (konsol adımı):_ [`firebase/firestore.rules`](firebase/firestore.rules) dosyasının güncel halini (Aşama 3 + 4 kuralları) Firebase konsolunda Publish etmeyi ve [`firebase/ornek-veriler.json`](firebase/ornek-veriler.json) içeriğindeki örnek `camasirhaneler` / `makineler` belgelerini konsoldan eklemeyi unutmayın.
+> _Not (konsol adımı):_ [`firebase/firestore.rules`](firebase/firestore.rules) dosyasının güncel halini (Aşama 3–6 kuralları) Firebase konsolunda Publish etmeyi ve [`firebase/ornek-veriler.json`](firebase/ornek-veriler.json) içeriğindeki örnek `camasirhaneler` / `makineler` belgelerini konsoldan eklemeyi unutmayın. Sunum QR çıktıları: [`docs/qr-kodlari/makine-qr-kodlari.html`](docs/qr-kodlari/makine-qr-kodlari.html).
 
 ---
 
@@ -77,18 +77,27 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 ## Aşama 5 — Cihaz özellikleri
 
-- [ ] 5.1 Bildirim izni (Android 13+) ve bildirim kanalı
-- [ ] 5.2 Yıkama bitmeden 5 dk önce ve bitince bildirim
-- [ ] 5.3 Kamera izni + QR kod okuma (makinenin üzerindeki QR)
-- [ ] 5.4 Makineler için QR kodlarını üret (sunumda kullanmak üzere çıktı alınabilir)
+- [x] 5.1 Bildirim izni (Android 13+) ve bildirim kanalı — Doğukan, 27.11.2026
+  - `POST_NOTIFICATIONS` izni, `bildirim/BildirimYardimcisi.kt` (`NotificationChannel` + çalışma anı izin kontrolü)
+- [x] 5.2 Yıkama bitmeden 5 dk önce ve bitince bildirim — Doğukan, 27.11.2026
+  - `WorkManager` tabanlı `bildirim/YikamaBildirimIscisi.kt` ve `bildirim/BildirimPlanlayici.kt` (uygulama kapalıyken de çalışır)
+- [x] 5.3 Kamera izni + QR kod okuma (makinenin üzerindeki QR) — Doğukan, 27.11.2026
+  - `CAMERA` izni, ZXing tarayıcı ve `qr/QrKodYardimcisi.kt` (`kopuk://makine/{camasirhaneId}/{makineId}` doğrulaması)
+- [x] 5.4 Makineler için QR kodlarını üret (sunumda kullanmak üzere çıktı alınabilir) — Doğukan, 27.11.2026
+  - Yazdırılabilir A4 QR kartları: [`docs/qr-kodlari/makine-qr-kodlari.html`](docs/qr-kodlari/makine-qr-kodlari.html)
 
 ## Aşama 6 — Özgün özellikler
 
-- [ ] 6.1 Makineyi başlatma sadece QR okutarak (rezervasyon sahibi gerçekten makinede mi?)
-- [ ] 6.2 15 dakika kuralı: rezervasyondan sonra 15 dk içinde başlatılmazsa sıra boşa çıksın
-- [ ] 6.3 Yıkama → kurutma zinciri: yıkama bitince boş kurutma makinesi ayırma önerisi
-- [ ] 6.4 Unutulan çamaşır: bittikten 10 dk sonra hatırlatma
-- [ ] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün
+- [x] 6.1 Makineyi başlatma sadece QR okutarak (rezervasyon sahibi gerçekten makinede mi?) — Doğukan, 27.11.2026
+  - `RezervasyonlarimActivity` "QR Okut & Başlat" + `RezervasyonDeposu.qrIleMakineyiBaslat` atomik transaction (rezervasyon → `BASLADI`, makine → `DOLU`)
+- [x] 6.2 15 dakika kuralı: rezervasyondan sonra 15 dk içinde başlatılmazsa sıra boşa çıksın — Doğukan, 27.11.2026
+  - `Rezervasyon.suresiDolduMu` istemci, transaction ve [`firebase/firestore.rules`](firebase/firestore.rules) içinde uygulanıyor
+- [x] 6.3 Yıkama → kurutma zinciri: yıkama bitince boş kurutma makinesi ayırma önerisi — Doğukan, 27.11.2026
+  - `AktifYikamaActivity` süre bitiminde `MakineDeposu.ilkBosKurutma()` ile tek tıkla kurutma ayırma önerisi gösterir
+- [x] 6.4 Unutulan çamaşır: bittikten 10 dk sonra hatırlatma — Doğukan, 27.11.2026
+  - `BildirimPlanlayici` üzerinden yıkama bitiminden 10 dk sonra üçüncü WorkManager bildirimi planlanır
+- [x] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün — Doğukan, 27.11.2026
+  - `ArizaBildirActivity.kt`, `activity_ariza_bildir.xml` ve `veri/ArizaDeposu.kt` atomik batch ile `arizaBildirimleri` kaydı ekler ve makineyi `ARIZALI` yapar; `Asama5Ve6MantigiTest.kt` birim testleri eklendi
 
 ## Aşama 7 — Toparlama
 
@@ -118,3 +127,4 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 5.1–6.5 | WorkManager bildirimleri, ZXing QR okuma/üretme, QR ile başlatma, 15 dk kuralı, kurutma zinciri, unutulan çamaşır ve fotoğraflı arıza bildirimi | Antigravity (Gemini) ile yazıldı; Spark ücretsiz planda çalışan tasarım, Firestore kuralları ve birim testlerle doğrulandı |

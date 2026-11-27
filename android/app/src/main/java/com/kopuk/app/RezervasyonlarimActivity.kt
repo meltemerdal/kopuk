@@ -1,22 +1,31 @@
 package com.kopuk.app
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
 import androidx.recyclerview.widget.LinearLayoutManager
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
+import com.journeyapps.barcodescanner.ScanContract
+import com.kopuk.app.bildirim.BildirimPlanlayici
+import com.kopuk.app.bildirim.BildirimYardimcisi
 import com.kopuk.app.databinding.ActivityRezervasyonlarimBinding
 import com.kopuk.app.model.Rezervasyon
+import com.kopuk.app.qr.QrKodYardimcisi
+import com.kopuk.app.veri.QrEslesmiyorException
 import com.kopuk.app.veri.RezervasyonDeposu
+import com.kopuk.app.veri.RezervasyonSuresiDolduException
 
 /**
- * Kullanıcının rezervasyonlarını canlı listeleyen, iptal (silme) ve saat değiştirme (güncelleme)
- * imkânı sunan ekran (adım 4.4, 4.5, 4.6).
+ * Kullanıcının rezervasyonlarını canlı listeleyen, QR ile makine başlatma (adım 5.3 + 6.1),
+ * iptal/silme (4.5) ve saat değiştirme/güncelleme (4.6) imkânı sunan ekran.
  */
 class RezervasyonlarimActivity : AppCompatActivity() {
 
@@ -24,7 +33,21 @@ class RezervasyonlarimActivity : AppCompatActivity() {
     private val auth = FirebaseAuth.getInstance()
     private var dinleyici: ListenerRegistration? = null
 
+    /** QR okutulurken başlatılacak hedef rezervasyon. */
+    private var baslatilacakRezervasyon: Rezervasyon? = null
+
+    private val bildirimIzniIste = registerForActivityResult(
+        ActivityResultContracts.RequestPermission(),
+    ) { /* İzin verilmezse bildirim sessizce atlanır; akışı kesmeyiz. */ }
+
+    private val qrTarayici = registerForActivityResult(ScanContract()) { sonuc ->
+        val icerik = sonuc.contents ?: return@registerForActivityResult
+        val hedef = baslatilacakRezervasyon ?: return@registerForActivityResult
+        qrSonucunuIsle(hedef, icerik)
+    }
+
     private val adapter = RezervasyonAdapter(
+        qrBaslatTiklandi = { rezervasyon -> qrIleBaslat(rezervasyon) },
         saatDegistirTiklandi = { rezervasyon -> saatiDegistir(rezervasyon) },
         iptalTiklandi = { rezervasyon -> iptalOnayiSor(rezervasyon) },
     )
@@ -80,6 +103,57 @@ class RezervasyonlarimActivity : AppCompatActivity() {
                 ).show()
             },
         )
+    }
+
+    /** Adım 5.3 + 6.1: Makine üzerindeki QR kodu okutmak için kamera tarayıcısını açar. */
+    private fun qrIleBaslat(rezervasyon: Rezervasyon) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !BildirimYardimcisi.izniVarMi(this)) {
+            bildirimIzniIste.launch(Manifest.permission.POST_NOTIFICATIONS)
+        }
+        baslatilacakRezervasyon = rezervasyon
+        qrTarayici.launch(
+            QrKodYardimcisi.taramaAyarlari(
+                getString(R.string.qr_tarama_ipucu, rezervasyon.makineAdi),
+            ),
+        )
+    }
+
+    private fun qrSonucunuIsle(hedef: Rezervasyon, hamQr: String) {
+        val qrBilgisi = QrKodYardimcisi.qrCozumle(hamQr)
+        if (qrBilgisi == null) {
+            Toast.makeText(this, R.string.qr_gecersiz, Toast.LENGTH_LONG).show()
+            return
+        }
+        val uid = auth.currentUser?.uid ?: return
+
+        RezervasyonDeposu.qrIleMakineyiBaslat(
+            rezervasyon = hedef,
+            qrCamasirhaneId = qrBilgisi.camasirhaneId,
+            qrMakineId = qrBilgisi.makineId,
+            aktifKullaniciId = uid,
+        ).addOnSuccessListener { bitisMs ->
+            if (isFinishing || isDestroyed) return@addOnSuccessListener
+            // Adım 5.2 + 6.4: 5 dk kala, bitti ve 10 dk sonra unutulan çamaşır bildirimlerini planla.
+            BildirimPlanlayici.yikamaBildirimleriniPlanla(this, hedef.makineAdi, bitisMs)
+            Toast.makeText(
+                this,
+                getString(R.string.qr_makine_baslatildi, hedef.makineAdi),
+                Toast.LENGTH_SHORT,
+            ).show()
+            startActivity(Intent(this, AktifYikamaActivity::class.java))
+            finish()
+        }.addOnFailureListener { hata ->
+            if (isFinishing || isDestroyed) return@addOnFailureListener
+            val mesaj = when {
+                hata is QrEslesmiyorException || hata.cause is QrEslesmiyorException ->
+                    getString(R.string.qr_yanlis_makine, hedef.makineAdi)
+                hata is RezervasyonSuresiDolduException || hata.cause is RezervasyonSuresiDolduException ->
+                    getString(R.string.rezervasyon_15dk_doldu)
+                else ->
+                    getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+            }
+            Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
+        }
     }
 
     /** Adım 4.6: Rezervasyon ekranını güncelleme modunda açar. */

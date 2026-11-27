@@ -35,15 +35,22 @@ data class Rezervasyon(
     val durum: RezervasyonDurumu = RezervasyonDurumu.BEKLIYOR,
     val olusturmaTarihiMs: Long? = null,
 ) {
-    /** Sadece henüz başlamamış (BEKLIYOR) rezervasyonlar iptal edilebilir veya saati değiştirilebilir. */
+    /** Sadece henüz başlamamış ve 15 dk kuralı dolmamış (BEKLIYOR) rezervasyonlar değiştirilebilir. */
     val degistirilebilirMi: Boolean
         get() = durum == RezervasyonDurumu.BEKLIYOR
+
+    /** 15 dakika kuralını (adım 6.2) uygulayarak ekranda gösterilecek güncel durumu döndürür. */
+    fun efektifDurum(simdiMs: Long = System.currentTimeMillis()): RezervasyonDurumu =
+        if (suresiDolduMu(durum, baslangicMs, simdiMs)) RezervasyonDurumu.SURESI_DOLDU else durum
 
     /** Başlangıç tarih/saatini yerel saat diliminde döndürür. */
     fun baslangicTarihSaati(bolge: ZoneId = ZoneId.systemDefault()): LocalDateTime =
         Instant.ofEpochMilli(baslangicMs).atZone(bolge).toLocalDateTime()
 
     companion object {
+        /** Adım 6.2: Rezervasyon saatinden sonra 15 dk içinde başlatılmazsa sıra boşa çıkar. */
+        const val ON_BES_DAKIKA_MS: Long = 15 * 60_000L
+
         private val BELGE_TARIH_SAAT_BICIMI: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")
 
@@ -81,8 +88,26 @@ data class Rezervasyon(
             else -> RezervasyonDurumu.BEKLIYOR
         }
 
+        /** Adım 6.2: BEKLIYOR durumundaki rezervasyon başlangıçtan 15 dk sonra süresi dolmuş sayılır. */
+        fun suresiDolduMu(
+            durum: RezervasyonDurumu,
+            baslangicMs: Long,
+            simdiMs: Long = System.currentTimeMillis(),
+        ): Boolean = durum == RezervasyonDurumu.BEKLIYOR && simdiMs > baslangicMs + ON_BES_DAKIKA_MS
+
         /** Bu durumdaki bir rezervasyon ilgili saat slotunu dolu tutar mı? */
         fun slotuDoluTutarMi(durum: RezervasyonDurumu): Boolean =
             durum == RezervasyonDurumu.BEKLIYOR || durum == RezervasyonDurumu.BASLADI
+
+        /** 15 dakika kuralını da hesaba katarak saat slotunun hâlâ dolu olup olmadığını döndürür. */
+        fun slotuDoluTutarMi(
+            durum: RezervasyonDurumu,
+            baslangicMs: Long,
+            simdiMs: Long = System.currentTimeMillis(),
+        ): Boolean = when (durum) {
+            RezervasyonDurumu.BASLADI -> true
+            RezervasyonDurumu.BEKLIYOR -> !suresiDolduMu(durum, baslangicMs, simdiMs)
+            else -> false
+        }
     }
 }

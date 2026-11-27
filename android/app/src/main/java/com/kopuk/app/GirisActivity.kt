@@ -15,7 +15,9 @@ import com.google.firebase.FirebaseTooManyRequestsException
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.FirebaseAuthInvalidCredentialsException
 import com.google.firebase.auth.FirebaseAuthInvalidUserException
+import com.journeyapps.barcodescanner.ScanContract
 import com.kopuk.app.databinding.ActivityGirisBinding
+import com.kopuk.app.qr.QrKodYardimcisi
 
 /**
  * Uygulamanın açılış ekranı.
@@ -28,6 +30,20 @@ class GirisActivity : AppCompatActivity() {
     private lateinit var binding: ActivityGirisBinding
 
     private val auth = FirebaseAuth.getInstance()
+
+    private val qrTarayici = registerForActivityResult(ScanContract()) { sonuc ->
+        val icerik = sonuc.contents ?: return@registerForActivityResult
+        val bilgi = QrKodYardimcisi.qrCozumle(icerik)
+        if (bilgi == null) {
+            Toast.makeText(this, R.string.qr_gecersiz, Toast.LENGTH_LONG).show()
+        } else {
+            Toast.makeText(
+                this,
+                getString(R.string.qr_giris_sonrasi_mesaj, bilgi.camasirhaneId, bilgi.makineId),
+                Toast.LENGTH_LONG,
+            ).show()
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -61,8 +77,9 @@ class GirisActivity : AppCompatActivity() {
         binding.girisButonu.setOnClickListener { girisYap() }
 
         binding.qrButonu.setOnClickListener {
-            // Kamera ile QR okutma bir sonraki adımda eklenecek.
-            Toast.makeText(this, R.string.yakinda, Toast.LENGTH_SHORT).show()
+            qrTarayici.launch(
+                QrKodYardimcisi.taramaAyarlari(getString(R.string.qr_tarama_genel_ipucu)),
+            )
         }
         binding.kayitButonu.setOnClickListener {
             startActivity(Intent(this, KayitActivity::class.java))
