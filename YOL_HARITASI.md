@@ -8,16 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 3.1 — Veri yapısını tasarla (`docs/veri-yapisi.md`)
->
-> _Nerede kaldım (3.1) — Meltem, 26.11.2026:_ [`docs/veri-yapisi.md`](docs/veri-yapisi.md) **taslağı** yazıldı, **henüz onaylanmadı**.
-> Devam eden kişi önce taslağı okuyup şu kararları onaylamalı ya da değiştirmeli:
-> 1. Her blokta bir çamaşırhane (`a-blok`, `b-blok`…); kullanıcının çamaşırhanesi profilindeki bloktan bulunuyor
-> 2. "Senin" durumu ve kalan süre veritabanında tutulmuyor, `kullananId` ve `bitis`'ten hesaplanıyor
-> 3. Rezervasyon kimliği `{camasirhane}_{makine}_{tarih-saat}` (çakışmayı önlemek için)
-> 4. QR içeriği `kopuk://makine/{camasirhaneId}/{makineId}`
->
-> Onaylanınca 3.1 işaretlenir, sıradaki adım 3.2 (konsolda örnek çamaşırhane ve makineleri oluşturmak).
+> **Sıradaki adım:** 3.2 — Örnek çamaşırhane ve makineleri Firestore'a ekle (`camasirhaneler` / `makineler` ve okuma kuralları)
 
 ---
 
@@ -58,7 +49,8 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 ## Aşama 3 — Makineler Firestore'dan
 
-- [ ] 3.1 Veri yapısını tasarla ve `docs/veri-yapisi.md` dosyasına yaz (koleksiyonlar, alanlar)
+- [x] 3.1 Veri yapısını tasarla ve `docs/veri-yapisi.md` dosyasına yaz (koleksiyonlar, alanlar) — Meltem (taslak, 26.11.2026), Doğukan (onay, 27.11.2026)
+  - 4 karar onaylandı: blok başına çamaşırhane (`a-blok`…), `SENIN`/kalan süre istemcide hesaplanır, rezervasyon ID `{camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}`, QR `kopuk://makine/{camasirhaneId}/{makineId}`
 - [ ] 3.2 Örnek çamaşırhane ve makineleri Firestore'a ekle
 - [ ] 3.3 `MakineDeposu`'nu Firestore'a bağla, ana sayfa listesi Firestore'dan gelsin
 - [ ] 3.4 Canlı güncelleme: makine durumu değişince liste kendiliğinden yenilensin

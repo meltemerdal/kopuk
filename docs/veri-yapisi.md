@@ -3,7 +3,7 @@
 Köpük'ün tüm kalıcı verisi **Firebase Cloud Firestore**'da durur (proje `kopuk-d1434`, konum europe-west3).
 Firestore bir **belge veritabanıdır**: veriler *koleksiyonlar* içindeki *belgelerde* (anahtar-değer alanları) tutulur.
 
-Bu belge adım **3.1**'de hazırlandı. Yapı değişirse önce burası güncellenir.
+Bu belge adım **3.1**'de hazırlandı ve onaylandı (27.11.2026). Yapı değişirse önce burası güncellenir.
 
 ## Genel bakış
 
@@ -87,7 +87,8 @@ Makinenin üzerine yapıştırılacak **QR kodun içeriği**: `kopuk://makine/{c
 **Çakışma önleme (adım 4.3):** Rezervasyon belge kimliği, makine ve saatten üretilir:
 `{camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}` → ör. `a-blok_y02_20261127-1900`.
 Aynı makinenin aynı saatine ikinci kişi rezervasyon yapmaya çalışırsa belge zaten vardır; bu kontrol
-**transaction** içinde yapılır, böylece iki kişi aynı anda bassa bile sadece biri alabilir.
+**transaction** içinde yapılır, böylece iki kişi aynı anda bassa bile sadece biri alabilir. Belge daha önce
+`IPTAL` edilmiş ya da `SURESI_DOLDU` durumundaysa aynı kimlik üzerine yeni rezervasyon yazılabilir.
 
 **15 dakika kuralı (adım 6.2):** `durum == BEKLIYOR` ve `şimdi > baslangic + 15 dk` ise rezervasyon `SURESI_DOLDU` sayılır,
 o saat tekrar boş görünür.
