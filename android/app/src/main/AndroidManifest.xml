@@ -52,6 +52,9 @@
             android:name=".CamasirhaneYonetimiActivity"
             android:exported="false" />
         <activity
+            android:name=".YoneticiRezervasyonlarActivity"
+            android:exported="false" />
+        <activity
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity

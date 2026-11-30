@@ -285,6 +285,32 @@ object RezervasyonDeposu {
             }
 
     /**
+     * Bir çamaşırhanedeki TÜM rezervasyonları başlangıç saatine göre canlı dinler (yönetici, adım 6B.7).
+     * Durum 15 dk kuralına göre ekranda güncellenir ama veritabanına yazılmaz
+     * (o rezervasyon yöneticinin değil; kural gereği sadece sahibi değiştirebilir).
+     */
+    fun camasirhaneRezervasyonlariniDinle(
+        camasirhaneId: String,
+        guncellendi: (List<Rezervasyon>) -> Unit,
+        hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration =
+        db.collection(KOLEKSIYON)
+            .whereEqualTo("camasirhaneId", camasirhaneId)
+            .addSnapshotListener { anlik, hata ->
+                if (hata != null) {
+                    hataOldu(hata)
+                    return@addSnapshotListener
+                }
+                val simdiMs = System.currentTimeMillis()
+                guncellendi(
+                    anlik?.documents.orEmpty()
+                        .mapNotNull(::belgeyiRezervasyonaCevir)
+                        .map { it.copy(durum = it.efektifDurum(simdiMs)) }
+                        .sortedBy { it.baslangicMs },
+                )
+            }
+
+    /**
      * Bir makinenin sıradaki (henüz başlamamış, 15 dk kuralı dolmamış) rezervasyonu; yoksa null.
      * Yöneticinin makine bilgi kartı için (adım 6B.6). Tek alanlı sorgu (makineId), geri kalan süzme kodda;
      * böylece Firestore'da ek "bileşik dizin" oluşturmak gerekmiyor.

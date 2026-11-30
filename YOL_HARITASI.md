@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6B.7 — Rezervasyonlar sekmesi (yönetici: tüm yaklaşan rezervasyonlar)
+> **Sıradaki adım:** 6B.8 — Aktif sekmesi (yönetici: şu an çalışan makineler)
 >
 > _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
 > Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
@@ -129,9 +129,11 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
 **Yöneticinin kendi görünümü** (30.11.2026'da eklendi): Yönetici giriş yapınca öğrenci ekranlarını görüyordu; Rezervasyon sekmesi "rezervasyon yok", Aktif sekmesi sahte bir süre gösteriyordu ve yönetici rezervasyon yapabiliyordu.
 
 - [x] 6B.6 Yönetici ana sayfası: makineleri görür (öğrencilere bilgi verebilsin) ama **rezervasyon yapamaz**; makineye tıklayınca durum / kim kullanıyor / ne zaman biter / sıradaki rezervasyon bilgisi. Alt menü sekmeleri yöneticinin ekranlarına gider — Meltem, 30.11.2026
-  - `MakineBilgiKarti.kt` + `sheet_makine_bilgi.xml` (alt pencere), `RezervasyonDeposu.siradakiRezervasyon`, `MainActivity` rol kontrolü; kurallara "yönetici `kullanicilar`'ı okuyabilir" eklendi (konsolda Publish edildiği ayrıca doğrulanmalı: bilgi kartında öğrenci adı görünüyorsa yayında)
+  - `MakineBilgiKarti.kt` + `sheet_makine_bilgi.xml` (alt pencere), `RezervasyonDeposu.siradakiRezervasyon`, `MainActivity` rol kontrolü; kurallara "yönetici `kullanicilar`'ı okuyabilir" eklendi ve konsolda yayınlandı; bilgi kartında öğrenci adı görünüyor (denendi)
   - Yöneticide makineye tıklayınca bilgi kartı açılıyor (denendi); Rezervasyon/Aktif sekmeleri şimdilik "sıradaki adımda" diyor
-- [ ] 6B.7 Rezervasyonlar sekmesi (yönetici): çamaşırhanedeki tüm yaklaşan rezervasyonlar — makine, gün/saat, durum, öğrenci adı (kural: yönetici `kullanicilar`'ı okuyabilir)
+- [x] 6B.7 Rezervasyonlar sekmesi (yönetici): çamaşırhanedeki tüm yaklaşan rezervasyonlar — makine, gün/saat, durum, öğrenci adı (kural: yönetici `kullanicilar`'ı okuyabilir) — Meltem, 30.11.2026
+  - `YoneticiRezervasyonlarActivity`, `YoneticiRezervasyonAdapter`, `RezervasyonDeposu.camasirhaneRezervasyonlariniDinle`; çamaşırhane seçimi, "Yaklaşan" / "Geçmiş ve iptal" filtresi, öğrenci adları; yönetici sadece görür
+  - Yönetici hesabında Rezervasyon sekmesi denendi, test1'in rezervasyonu adıyla göründü
 - [ ] 6B.8 Aktif sekmesi (yönetici): şu an çalışan makineler — kim kullanıyor, başlangıç, bitiş, kalan süre; süresi bittiği halde `DOLU` kalanları işaretleme ve "Boşalt"
 
 ## Aşama 7 — Toparlama

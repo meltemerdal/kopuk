@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yönetici rezervasyon listesinde tek satır: saat, makine, öğrenci, program, durum -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:padding="14dp">
+
+        <!-- Sol: gün ve saat kutusu -->
+        <LinearLayout
+            android:layout_width="64dp"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:backgroundTint="@color/arka_plan"
+            android:gravity="center"
+            android:orientation="vertical"
+            android:paddingVertical="8dp">
+
+            <TextView
+                android:id="@+id/gun"
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                tools:text="Bugün" />
+
+            <TextView
+                android:id="@+id/saat"
+                style="@style/Kopuk.AltBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="19:00" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/makineAdi"
+                style="@style/Kopuk.AltBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Yıkama 03" />
+
+            <TextView
+                android:id="@+id/ogrenciAdi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                android:textColor="@color/kopuk_lacivert"
+                android:textSize="13sp"
+                tools:text="test1 (@test1_)" />
+
+            <TextView
+                android:id="@+id/program"
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="12sp"
+                tools:text="Normal · 45 dk" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/durumRozeti"
+            style="@style/Kopuk.Rozet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:backgroundTint="@color/senin_zemin"
+            tools:text="Bekliyor"
+            tools:textColor="@color/senin_yazi" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

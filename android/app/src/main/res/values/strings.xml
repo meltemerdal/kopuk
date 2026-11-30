@@ -111,6 +111,16 @@
     <string name="bilgi_siradaki_yok">Bekleyen rezervasyon yok</string>
     <string name="bilgi_yukleniyor">Yükleniyor…</string>
     <string name="bilgi_bilinmeyen_kullanici">Bilinmeyen kullanıcı</string>
+    <!-- Yönetici: tüm rezervasyonlar (6B.7) -->
+    <string name="tum_rezervasyonlar">Rezervasyonlar</string>
+    <string name="filtre_yaklasan">Yaklaşan</string>
+    <string name="filtre_gecmis">Geçmiş ve iptal</string>
+    <string name="yaklasan_rezervasyon_yok">Bu çamaşırhanede yaklaşan rezervasyon yok.</string>
+    <string name="gecmis_rezervasyon_yok">Geçmiş ya da iptal edilmiş rezervasyon yok.</string>
+    <string name="rez_satir_zaman">%1$s · %2$s</string>
+    <string name="bugun">Bugün</string>
+    <string name="yarin">Yarın</string>
+
     <string name="yonetici_sekme_yakinda">Bu sekmenin yönetici görünümü sıradaki adımda gelecek.</string>
 
     <!-- Çamaşırhane yönetimi (6B.5) -->

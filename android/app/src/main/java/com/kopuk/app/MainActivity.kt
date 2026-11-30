@@ -229,8 +229,8 @@ class MainActivity : AppCompatActivity() {
                 R.id.menu_ana_sayfa -> true
                 R.id.menu_rezervasyon -> {
                     if (yonetici == true) {
-                        // Yöneticinin "tüm rezervasyonlar" ekranı 6B.7'de gelecek.
-                        Toast.makeText(this, R.string.yonetici_sekme_yakinda, Toast.LENGTH_SHORT).show()
+                        // Yönetici: çamaşırhanedeki tüm rezervasyonlar (6B.7).
+                        startActivity(Intent(this, YoneticiRezervasyonlarActivity::class.java))
                     } else {
                         // Rezervasyonlarım ekranını aç (adım 4.4).
                         startActivity(Intent(this, RezervasyonlarimActivity::class.java))
