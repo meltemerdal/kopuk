@@ -55,6 +55,9 @@
             android:name=".YoneticiRezervasyonlarActivity"
             android:exported="false" />
         <activity
+            android:name=".YoneticiAktifActivity"
+            android:exported="false" />
+        <activity
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity

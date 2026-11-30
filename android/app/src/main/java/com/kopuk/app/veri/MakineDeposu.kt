@@ -291,9 +291,38 @@ object MakineDeposu {
         camasirhaneId: String,
         guncellendi: (List<Makine>) -> Unit,
         hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration = durumaGoreDinle(camasirhaneId, MakineDurumu.ARIZALI, guncellendi, hataOldu)
+
+    /** Bir çamaşırhanedeki şu an çalışan (DOLU) makineleri canlı dinler (yönetici Aktif sekmesi, 6B.8). */
+    fun doluMakineleriDinle(
+        camasirhaneId: String,
+        guncellendi: (List<Makine>) -> Unit,
+        hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration = durumaGoreDinle(camasirhaneId, MakineDurumu.DOLU, guncellendi, hataOldu)
+
+    /**
+     * Yönetici makineyi elle boşaltır (6B.8): süresi bittiği halde DOLU kalan makineyi tekrar BOS yapar.
+     * (Yıkama bitince makineyi otomatik BOS yapan kod henüz yok — bkz. yol haritası 7.3.)
+     */
+    fun makineyiBosalt(camasirhaneId: String, makineId: String): Task<Void> =
+        makinelerKoleksiyonu(camasirhaneId).document(makineId).update(
+            mapOf(
+                "durum" to MakineDurumu.BOS.name,
+                "kullananId" to null,
+                "program" to null,
+                "baslangic" to null,
+                "bitis" to null,
+            ),
+        )
+
+    private fun durumaGoreDinle(
+        camasirhaneId: String,
+        durum: MakineDurumu,
+        guncellendi: (List<Makine>) -> Unit,
+        hataOldu: (Exception) -> Unit,
     ): ListenerRegistration =
         makinelerKoleksiyonu(camasirhaneId)
-            .whereEqualTo("durum", MakineDurumu.ARIZALI.name)
+            .whereEqualTo("durum", durum.name)
             .addSnapshotListener { anlik, hata ->
                 if (hata != null) {
                     hataOldu(hata)

@@ -121,7 +121,17 @@
     <string name="bugun">Bugün</string>
     <string name="yarin">Yarın</string>
 
-    <string name="yonetici_sekme_yakinda">Bu sekmenin yönetici görünümü sıradaki adımda gelecek.</string>
+    <!-- Yönetici: çalışan makineler (6B.8) -->
+    <string name="calisan_makineler">Çalışan makineler</string>
+    <string name="calisan_makine_yok">Bu çamaşırhanede şu an çalışan makine yok.</string>
+    <string name="aktif_kalan">%1$d dk kaldı</string>
+    <string name="aktif_bitti_once">Süresi doldu · %1$d dk önce bitti</string>
+    <string name="aktif_bitis_bilinmiyor">Bitiş saati bilinmiyor</string>
+    <string name="bosalt">Boşalt</string>
+    <string name="bosalt_baslik">%1$s boşaltılsın mı?</string>
+    <string name="bosalt_mesaj">Makine tekrar "Boş" görünecek ve öğrenciler kullanabilecek. Çamaşırların makineden alındığından emin ol.</string>
+    <string name="makine_bosaltildi">%1$s boşaltıldı</string>
+
 
     <!-- Çamaşırhane yönetimi (6B.5) -->
     <string name="camasirhane_ekle">Çamaşırhane ekle</string>

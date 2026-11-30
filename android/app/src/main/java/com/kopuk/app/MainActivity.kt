@@ -239,8 +239,8 @@ class MainActivity : AppCompatActivity() {
                 }
                 R.id.menu_aktif -> {
                     if (yonetici == true) {
-                        // Yöneticinin "çalışan makineler" ekranı 6B.8'de gelecek.
-                        Toast.makeText(this, R.string.yonetici_sekme_yakinda, Toast.LENGTH_SHORT).show()
+                        // Yönetici: şu an çalışan makineler (6B.8).
+                        startActivity(Intent(this, YoneticiAktifActivity::class.java))
                     } else {
                         startActivity(Intent(this, AktifYikamaActivity::class.java))
                     }

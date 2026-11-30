@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Çalışan makine satırı: ad, kullanan, program, başlangıç→bitiş, kalan süre / süresi doldu, Boşalt -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/makineIkonu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_yuvarlak_kutu"
+                android:backgroundTint="@color/dolu_zemin"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                app:tint="@color/dolu_yazi"
+                tools:src="@drawable/ic_camasir" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/makineAdi"
+                    style="@style/Kopuk.AltBaslik"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Yıkama 03" />
+
+                <TextView
+                    android:id="@+id/kullananAdi"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:textColor="@color/kopuk_lacivert"
+                    android:textSize="13sp"
+                    tools:text="test1 (@test1_)" />
+            </LinearLayout>
+
+            <!-- Kalan süre ya da "Süresi doldu" -->
+            <TextView
+                android:id="@+id/kalanRozeti"
+                style="@style/Kopuk.Rozet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:backgroundTint="@color/senin_zemin"
+                tools:text="18 dk kaldı"
+                tools:textColor="@color/senin_yazi" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/programZaman"
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            tools:text="Normal · 45 dk  ·  14:05 → 14:50" />
+
+        <!-- Sadece süresi dolmuş (ya da bitiş saati bilinmeyen) makinelerde görünür -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/bosaltButonu"
+            style="@style/Widget.Material3.Button.TonalButton"
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:layout_marginTop="10dp"
+            android:backgroundTint="@color/dolu_zemin"
+            android:text="@string/bosalt"
+            android:textColor="@color/dolu_yazi"
+            android:visibility="gone"
+            app:cornerRadius="14dp"
+            tools:visibility="visible" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
