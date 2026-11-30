@@ -15,8 +15,7 @@ import com.kopuk.app.veri.YoneticiDeposu
 /**
  * Yönetici paneli ana ekranı (adım 6B.2).
  * Sadece yöneticilere açılır; buradan makine yönetimi (6B.3), arıza bildirimleri (6B.4)
- * ve çamaşırhane yönetimi (6B.5) ekranlarına gidilir.
- */
+ * ve çamaşırhane yönetimi (6B.5) ekranlarına gidilir. */
 class YoneticiPaneliActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityYoneticiPaneliBinding
@@ -42,8 +41,9 @@ class YoneticiPaneliActivity : AppCompatActivity() {
         binding.kartArizalar.root.setOnClickListener {
             startActivity(Intent(this, ArizaYonetimiActivity::class.java)) // 6B.4
         }
-        // Çamaşırhane yönetimi sıradaki adımda (6B.5) bağlanacak.
-        binding.kartCamasirhaneler.root.setOnClickListener { yakinda() }
+        binding.kartCamasirhaneler.root.setOnClickListener {
+            startActivity(Intent(this, CamasirhaneYonetimiActivity::class.java)) // 6B.5
+        }
 
         yetkiyiKontrolEt()
     }
@@ -76,9 +76,5 @@ class YoneticiPaneliActivity : AppCompatActivity() {
                 finish()
             }
         }
-    }
-
-    private fun yakinda() {
-        Toast.makeText(this, R.string.yakinda, Toast.LENGTH_SHORT).show()
     }
 }

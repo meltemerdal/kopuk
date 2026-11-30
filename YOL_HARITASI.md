@@ -8,11 +8,11 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6B.5 — Çamaşırhane (blok) ekleme ve düzenleme
+> **Sıradaki adım:** 7.1 — Boş liste, internet yok, yükleniyor durumları
 >
-> _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
-> Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
-> Sunum QR çıktıları: [`docs/qr-kodlari/makine-qr-kodlari.html`](docs/qr-kodlari/makine-qr-kodlari.html).
+> _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
+> Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
+> Sunum QR çıktıları: [`docs/qr-kodlari/makine-qr-kodlari.html`](docs/qr-kodlari/makine-qr-kodlari.html) (panelden yeni makine eklenirse QR kartları güncellenmeli).
 
 ---
 
@@ -101,7 +101,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - [x] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün — Doğukan, 27.11.2026
   - `ArizaBildirActivity.kt`, `activity_ariza_bildir.xml` ve `veri/ArizaDeposu.kt` atomik batch ile `arizaBildirimleri` kaydı ekler ve makineyi `ARIZALI` yapar; `Asama5Ve6MantigiTest.kt` birim testleri eklendi
 
-## Aşama 6B — Yönetici paneli
+## Aşama 6B — Yönetici paneli ✅
 
 Makineleri ve çamaşırhaneleri Firebase konsolundan elle girmek yerine, yurt görevlisinin uygulama içinden yönetebilmesi için (30.11.2026'da eklendi).
 Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu koleksiyona **sadece konsoldan** belge eklenir.
@@ -121,7 +121,10 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - `ArizaYonetimiActivity`, `ArizaAdapter`, `model/ArizaBildirimi.kt`; `ArizaDeposu.makineyiOnar` batch ile makine → `BOS`, bildirimler → `cozuldu: true` (+ `cozenYoneticiId`, `cozulmeTarihi`)
   - Liste arızalı **makineler** üzerinden kurulu (bildirimsiz arızalı makine de görünür); bildirim açıklamaları ve fotoğraf gösteriliyor
   - Yıkama 05 (konsoldan arızalı yapılmıştı) uygulamadan onarıldı, ana sayfada tekrar Boş göründü
-- [ ] 6B.5 Çamaşırhane (blok) ekleme ve düzenleme
+- [x] 6B.5 Çamaşırhane (blok) ekleme ve düzenleme — Meltem, 30.11.2026
+  - `CamasirhaneYonetimiActivity`, `CamasirhaneAdapter`, `dialog_camasirhane.xml`; `MakineDeposu` çamaşırhane fonksiyonları
+  - Blok kayıt ekranındaki listeden (`@array/bloklar`) seçilir, kimlik bloktan üretilir (`b-blok`); blok sonradan değişmez; makinesi olan çamaşırhane silinemez
+  - Denendi: B Blok eklendi → Makineler ekranından B Blok'a makine eklendi → B Blok'lu öğrencinin ana sayfasında göründü
 
 ## Aşama 7 — Toparlama
 
@@ -152,6 +155,7 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 6B.5 | Çamaşırhane yönetimi ekranı ve Firestore fonksiyonları | Claude ile yazıldı; çift metin adı derleme hatası birlikte düzeltildi, B Blok akışı emülatörde denendi |
 | 6B.4 | Arıza yönetimi ekranı, onarma (batch) ve fotoğraf gösterimi | Claude ile yazıldı; "bildirimsiz arızalı makine" durumu birlikte fark edildi, emülatörde denendi |
 | 6B.2–6B.3 | Yönetici paneli ekranı, makine ekle/düzenle/sil ekranı ve Firestore fonksiyonları | Claude ile yazıldı; emülatörde yönetici ve öğrenci hesabıyla denendi |
 | 6B.1 | Yönetici rolü tasarımı, güvenlik kuralları, YoneticiDeposu | Claude ile yazıldı; yönetici paneli fikri ve "konsoldan elle veri girmek zahmetli" tespiti bizim; konsol adımları ve deneme bizde |

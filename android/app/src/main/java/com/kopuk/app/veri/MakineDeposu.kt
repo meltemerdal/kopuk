@@ -225,6 +225,67 @@ object MakineDeposu {
         return harf + (enBuyuk + 1).toString().padStart(2, '0')
     }
 
+    // --- Çamaşırhane yönetimi (6B.5) ---
+
+    /** Tüm çamaşırhaneleri canlı dinler (yönetici çamaşırhane ekranı). */
+    fun camasirhaneleriDinle(
+        guncellendi: (List<Camasirhane>) -> Unit,
+        hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration =
+        db.collection(KOLEKSIYON_CAMASIRHANELER)
+            .addSnapshotListener { anlik, hata ->
+                if (hata != null) {
+                    hataOldu(hata)
+                    return@addSnapshotListener
+                }
+                guncellendi(
+                    anlik?.documents.orEmpty()
+                        .map {
+                            Camasirhane(
+                                id = it.id,
+                                ad = it.getString("ad").orEmpty(),
+                                blok = it.getString("blok").orEmpty(),
+                                konum = it.getString("konum").orEmpty(),
+                            )
+                        }
+                        .sortedBy { it.id },
+                )
+            }
+
+    /**
+     * Yeni çamaşırhane ekler. Belge kimliği bloktan üretilir ("B Blok" → "b-blok"),
+     * çünkü öğrencinin çamaşırhanesi de profilindeki bloktan aynı şekilde bulunuyor.
+     * Aynı blokta zaten çamaşırhane varsa üzerine yazmaz, hata verir.
+     */
+    fun camasirhaneEkle(blok: String, ad: String, konum: String): Task<String> {
+        val id = camasirhaneId(blok)
+        val ref = db.collection(KOLEKSIYON_CAMASIRHANELER).document(id)
+        val veri = hashMapOf("ad" to ad, "blok" to blok, "konum" to konum)
+        return db.runTransaction { islem ->
+            if (islem.get(ref).exists()) {
+                throw IllegalStateException("$blok için zaten bir çamaşırhane var.")
+            }
+            islem.set(ref, veri)
+            id
+        }
+    }
+
+    /** Çamaşırhanenin adını ve konumunu günceller (blok değişmez, çünkü kimlik bloktan üretildi). */
+    fun camasirhaneGuncelle(camasirhaneId: String, ad: String, konum: String): Task<Void> =
+        db.collection(KOLEKSIYON_CAMASIRHANELER).document(camasirhaneId)
+            .update(mapOf("ad" to ad, "konum" to konum))
+
+    /** Çamaşırhanede kaç makine var? (Makinesi olan çamaşırhane silinmesin diye.) */
+    fun makineSayisi(camasirhaneId: String): Task<Int> =
+        makinelerKoleksiyonu(camasirhaneId).get().continueWith { it.result?.size() ?: 0 }
+
+    /**
+     * Çamaşırhaneyi siler. Firestore'da bir belge silinince alt koleksiyonları (makineler) silinmez,
+     * sahipsiz kalır. Bu yüzden ekran önce [makineSayisi] ile boş olduğunu kontrol eder.
+     */
+    fun camasirhaneSil(camasirhaneId: String): Task<Void> =
+        db.collection(KOLEKSIYON_CAMASIRHANELER).document(camasirhaneId).delete()
+
     /** Bir çamaşırhanedeki sadece ARIZALI makineleri canlı dinler (yönetici arıza ekranı, 6B.4). */
     fun arizaliMakineleriDinle(
         camasirhaneId: String,

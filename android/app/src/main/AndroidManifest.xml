@@ -49,6 +49,9 @@
             android:name=".ArizaYonetimiActivity"
             android:exported="false" />
         <activity
+            android:name=".CamasirhaneYonetimiActivity"
+            android:exported="false" />
+        <activity
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity

@@ -96,6 +96,24 @@
     <string name="onar_mesaj">Makine tekrar "Boş" olacak ve öğrenciler rezervasyon yapabilecek. Bu makineye ait açık bildirimler kapatılacak.</string>
     <string name="makine_onarildi">%1$s tekrar kullanıma açıldı</string>
     <string name="ariza_fotografi">Arıza fotoğrafı</string>
+
+    <!-- Çamaşırhane yönetimi (6B.5) -->
+    <string name="camasirhane_ekle">Çamaşırhane ekle</string>
+    <string name="camasirhaneyi_duzenle">Çamaşırhaneyi düzenle</string>
+    <string name="camasirhane_adi_etiketi">Çamaşırhane adı</string>
+    <string name="konum">Konum (ör. Zemin kat)</string>
+    <string name="blok_degismez_ipucu">Blok sonradan değiştirilemez</string>
+    <string name="camasirhane_varsayilan_ad">%1$s Çamaşırhanesi</string>
+    <string name="camasirhane_satir_bilgi">%1$s · %2$s</string>
+    <string name="tum_bloklarda_var">Kayıt ekranındaki tüm blokların zaten çamaşırhanesi var.</string>
+    <string name="camasirhane_eklendi">%1$s eklendi. Makinelerini "Makineler" ekranından ekleyebilirsin.</string>
+    <string name="camasirhane_guncellendi">Çamaşırhane güncellendi</string>
+    <string name="camasirhane_silindi">Çamaşırhane silindi</string>
+    <string name="camasirhane_sil_baslik">%1$s silinsin mi?</string>
+    <string name="camasirhane_sil_mesaj">Bu bloktaki öğrenciler ana sayfada makine göremeyecek. Geri alınamaz.</string>
+    <string name="camasirhane_makineli_silinemez">Bu çamaşırhanede %1$d makine var. Önce "Makineler" ekranından makineleri sil.</string>
+    <string name="hata_camasirhane_adi">Çamaşırhane adını yaz</string>
+    <string name="hata_konum">Konumu yaz</string>
     <string name="cikis_onay_baslik">Çıkış yapılsın mı?</string>
     <string name="cikis_onay_mesaj">Tekrar girmek için e-posta ve şifreni yazman gerekecek.</string>
     <string name="vazgec">Vazgeç</string>
