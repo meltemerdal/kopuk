@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Arıza yönetimi listesinde tek bir arızalı makine: ad, çamaşırhane, bildirimler, fotoğraf, Onarıldı -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="16dp">
+
+        <!-- Makine başlığı -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+
+            <ImageView
+                android:id="@+id/makineIkonu"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:background="@drawable/bg_yuvarlak_kutu"
+                android:backgroundTint="@color/arizali_zemin"
+                android:importantForAccessibility="no"
+                android:padding="8dp"
+                app:tint="@color/arizali_yazi"
+                tools:src="@drawable/ic_camasir" />
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:id="@+id/makineAdi"
+                    style="@style/Kopuk.AltBaslik"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Yıkama 05" />
+
+                <TextView
+                    android:id="@+id/camasirhaneAdi"
+                    style="@style/Kopuk.Ikincil"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="A Blok Çamaşırhanesi · 2 açık bildirim" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/Kopuk.Rozet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:backgroundTint="@color/arizali_zemin"
+                android:text="@string/durum_arizali"
+                android:textColor="@color/arizali_yazi" />
+        </LinearLayout>
+
+        <!-- Bildirimlerin açıklamaları (her biri tarih + metin, alt alta) -->
+        <TextView
+            android:id="@+id/bildirimMetinleri"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:backgroundTint="@color/arka_plan"
+            android:lineSpacingMultiplier="1.2"
+            android:padding="12dp"
+            android:textColor="@color/kopuk_lacivert"
+            android:textSize="13sp"
+            tools:text="30 Kas 14:05 — Su boşaltmıyor, kapak açılmıyor." />
+
+        <!-- En son bildirimin fotoğrafı (varsa) -->
+        <ImageView
+            android:id="@+id/arizaFotografi"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:backgroundTint="@color/arka_plan"
+            android:contentDescription="@string/ariza_fotografi"
+            android:scaleType="centerCrop"
+            android:visibility="gone"
+            tools:visibility="visible" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/onarildiButonu"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:layout_marginTop="12dp"
+            android:backgroundTint="@color/bos_yazi"
+            android:text="@string/onarildi"
+            app:cornerRadius="14dp"
+            app:icon="@drawable/ic_tik"
+            app:iconGravity="textStart" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

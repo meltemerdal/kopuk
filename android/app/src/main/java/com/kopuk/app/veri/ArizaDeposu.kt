@@ -1,10 +1,14 @@
 package com.kopuk.app.veri
 
 import android.graphics.Bitmap
+import android.graphics.BitmapFactory
 import android.util.Base64
 import com.google.android.gms.tasks.Task
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.Query
+import com.kopuk.app.model.ArizaBildirimi
 import java.io.ByteArrayOutputStream
 
 /**
@@ -69,5 +73,90 @@ object ArizaDeposu {
                 ),
             )
         }
+    }
+
+    // ------------------------------------------------------------------
+    // Yönetici işlemleri (adım 6B.4)
+    // ------------------------------------------------------------------
+
+    /**
+     * Henüz çözülmemiş arıza bildirimlerini canlı dinler (en yenisi önce).
+     * "cozuldu" alanı eski bildirimlerde hiç olmadığı için filtreyi sorguda değil kodda yapıyoruz
+     * (Firestore'da "alanı olmayan" belgeleri sorguyla seçmek mümkün değil).
+     */
+    fun acikBildirimleriDinle(
+        guncellendi: (List<ArizaBildirimi>) -> Unit,
+        hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration =
+        db.collection(KOLEKSIYON_ARIZALAR)
+            .orderBy("tarih", Query.Direction.DESCENDING)
+            .addSnapshotListener { anlik, hata ->
+                if (hata != null) {
+                    hataOldu(hata)
+                    return@addSnapshotListener
+                }
+                val liste = anlik?.documents.orEmpty()
+                    .map { b ->
+                        ArizaBildirimi(
+                            id = b.id,
+                            camasirhaneId = b.getString("camasirhaneId").orEmpty(),
+                            makineId = b.getString("makineId").orEmpty(),
+                            aciklama = b.getString("aciklama").orEmpty(),
+                            fotografUrl = b.getString("fotografUrl"),
+                            tarihMs = b.getTimestamp("tarih")?.toDate()?.time,
+                            cozuldu = b.getBoolean("cozuldu") == true,
+                        )
+                    }
+                    .filter { !it.cozuldu }
+                guncellendi(liste)
+            }
+
+    /**
+     * Makineyi onarıldı olarak işaretler: makine tekrar BOS olur ve o makineye ait açık bildirimler
+     * "çözüldü" diye kapanır. Hepsi tek bir batch'te: ya hepsi olur ya hiçbiri.
+     */
+    fun makineyiOnar(
+        camasirhaneId: String,
+        makineId: String,
+        bildirimIdleri: List<String>,
+        yoneticiId: String,
+    ): Task<Void> {
+        val makineRef = db.collection(KOLEKSIYON_CAMASIRHANELER)
+            .document(camasirhaneId)
+            .collection(ALT_KOLEKSIYON_MAKINELER)
+            .document(makineId)
+
+        return db.runBatch { batch ->
+            batch.update(
+                makineRef,
+                mapOf(
+                    "durum" to "BOS",
+                    "kullananId" to null,
+                    "program" to null,
+                    "baslangic" to null,
+                    "bitis" to null,
+                ),
+            )
+            for (id in bildirimIdleri) {
+                batch.update(
+                    db.collection(KOLEKSIYON_ARIZALAR).document(id),
+                    mapOf(
+                        "cozuldu" to true,
+                        "cozenYoneticiId" to yoneticiId,
+                        "cozulmeTarihi" to FieldValue.serverTimestamp(),
+                    ),
+                )
+            }
+        }
+    }
+
+    /** "data:image/jpeg;base64,..." biçimindeki fotoğrafı ekranda gösterilebilir resme çevirir. */
+    fun fotografiCoz(fotografUrl: String?): Bitmap? {
+        val base64 = fotografUrl?.substringAfter("base64,", missingDelimiterValue = "") ?: return null
+        if (base64.isEmpty()) return null
+        return runCatching {
+            val baytlar = Base64.decode(base64, Base64.DEFAULT)
+            BitmapFactory.decodeByteArray(baytlar, 0, baytlar.size)
+        }.getOrNull()
     }
 }

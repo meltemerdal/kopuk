@@ -39,8 +39,10 @@ class YoneticiPaneliActivity : AppCompatActivity() {
         binding.kartMakineler.root.setOnClickListener {
             startActivity(Intent(this, MakineYonetimiActivity::class.java)) // 6B.3
         }
-        // Diğer ekranlar sıradaki adımlarda (6B.4, 6B.5) bağlanacak.
-        binding.kartArizalar.root.setOnClickListener { yakinda() }
+        binding.kartArizalar.root.setOnClickListener {
+            startActivity(Intent(this, ArizaYonetimiActivity::class.java)) // 6B.4
+        }
+        // Çamaşırhane yönetimi sıradaki adımda (6B.5) bağlanacak.
         binding.kartCamasirhaneler.root.setOnClickListener { yakinda() }
 
         yetkiyiKontrolEt()

@@ -225,6 +225,27 @@ object MakineDeposu {
         return harf + (enBuyuk + 1).toString().padStart(2, '0')
     }
 
+    /** Bir çamaşırhanedeki sadece ARIZALI makineleri canlı dinler (yönetici arıza ekranı, 6B.4). */
+    fun arizaliMakineleriDinle(
+        camasirhaneId: String,
+        guncellendi: (List<Makine>) -> Unit,
+        hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration =
+        makinelerKoleksiyonu(camasirhaneId)
+            .whereEqualTo("durum", MakineDurumu.ARIZALI.name)
+            .addSnapshotListener { anlik, hata ->
+                if (hata != null) {
+                    hataOldu(hata)
+                    return@addSnapshotListener
+                }
+                val simdi = System.currentTimeMillis()
+                guncellendi(
+                    anlik?.documents.orEmpty()
+                        .map { belgeyiMakineyeCevir(it, null, simdi) }
+                        .sortedBy { it.sira },
+                )
+            }
+
     private fun makinelerKoleksiyonu(camasirhaneId: String) =
         db.collection(KOLEKSIYON_CAMASIRHANELER).document(camasirhaneId).collection(ALT_KOLEKSIYON_MAKINELER)
 

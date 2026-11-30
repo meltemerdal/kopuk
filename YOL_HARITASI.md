@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6B.4 — Arıza yönetimi (bildirimleri listele, makineyi onarıldı yap)
+> **Sıradaki adım:** 6B.5 — Çamaşırhane (blok) ekleme ve düzenleme
 >
 > _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
 > Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
@@ -117,7 +117,10 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - `MakineYonetimiActivity`, `YonetimMakineAdapter`, `dialog_makine.xml`; `MakineDeposu` yönetici fonksiyonları
   - Yeni makinenin kimliği (`y06`, `k04`…) ve sırası otomatik; ekleme transaction ile (üzerine yazma yok); tür sonradan değişmez; kullanımdaki makine silinemez
   - Ekleme, düzenleme ("Kurutma01" → "Kurutma 01" düzeltildi) ve silme denendi
-- [ ] 6B.4 Arıza yönetimi: arıza bildirimlerini listeleme, makineyi "onarıldı" yapıp tekrar `BOS`'a çevirme
+- [x] 6B.4 Arıza yönetimi: arıza bildirimlerini listeleme, makineyi "onarıldı" yapıp tekrar `BOS`'a çevirme — Meltem, 30.11.2026
+  - `ArizaYonetimiActivity`, `ArizaAdapter`, `model/ArizaBildirimi.kt`; `ArizaDeposu.makineyiOnar` batch ile makine → `BOS`, bildirimler → `cozuldu: true` (+ `cozenYoneticiId`, `cozulmeTarihi`)
+  - Liste arızalı **makineler** üzerinden kurulu (bildirimsiz arızalı makine de görünür); bildirim açıklamaları ve fotoğraf gösteriliyor
+  - Yıkama 05 (konsoldan arızalı yapılmıştı) uygulamadan onarıldı, ana sayfada tekrar Boş göründü
 - [ ] 6B.5 Çamaşırhane (blok) ekleme ve düzenleme
 
 ## Aşama 7 — Toparlama
@@ -149,6 +152,7 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 6B.4 | Arıza yönetimi ekranı, onarma (batch) ve fotoğraf gösterimi | Claude ile yazıldı; "bildirimsiz arızalı makine" durumu birlikte fark edildi, emülatörde denendi |
 | 6B.2–6B.3 | Yönetici paneli ekranı, makine ekle/düzenle/sil ekranı ve Firestore fonksiyonları | Claude ile yazıldı; emülatörde yönetici ve öğrenci hesabıyla denendi |
 | 6B.1 | Yönetici rolü tasarımı, güvenlik kuralları, YoneticiDeposu | Claude ile yazıldı; yönetici paneli fikri ve "konsoldan elle veri girmek zahmetli" tespiti bizim; konsol adımları ve deneme bizde |
 | 5.1–6.5 | WorkManager bildirimleri, ZXing QR okuma/üretme, QR ile başlatma, 15 dk kuralı, kurutma zinciri, unutulan çamaşır ve fotoğraflı arıza bildirimi | Antigravity (Gemini) ile yazıldı; Spark ücretsiz planda çalışan tasarım, Firestore kuralları ve birim testlerle doğrulandı |

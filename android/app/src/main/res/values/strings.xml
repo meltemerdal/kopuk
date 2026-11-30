@@ -85,6 +85,17 @@
     <string name="hata_kapasite">1–30 arasında bir sayı yaz</string>
     <string name="camasirhanede_makine_yok">Bu çamaşırhanede henüz makine yok. "Makine ekle" ile başlayabilirsin.</string>
     <string name="camasirhane_yok">Henüz hiç çamaşırhane yok. Önce çamaşırhane eklenmeli.</string>
+
+    <!-- Arıza yönetimi (6B.4) -->
+    <string name="arizali_makineler">Arızalı makineler</string>
+    <string name="arizali_makine_yok">Şu an arızalı makine yok, tüm makineler çalışıyor.</string>
+    <string name="ariza_bildirim_yok">Bildirim yok (konsoldan arızalı yapılmış olabilir)</string>
+    <string name="ariza_bildirim_sayisi">%1$d açık bildirim</string>
+    <string name="onarildi">Onarıldı</string>
+    <string name="onar_baslik">%1$s onarıldı mı?</string>
+    <string name="onar_mesaj">Makine tekrar "Boş" olacak ve öğrenciler rezervasyon yapabilecek. Bu makineye ait açık bildirimler kapatılacak.</string>
+    <string name="makine_onarildi">%1$s tekrar kullanıma açıldı</string>
+    <string name="ariza_fotografi">Arıza fotoğrafı</string>
     <string name="cikis_onay_baslik">Çıkış yapılsın mı?</string>
     <string name="cikis_onay_mesaj">Tekrar girmek için e-posta ve şifreni yazman gerekecek.</string>
     <string name="vazgec">Vazgeç</string>
