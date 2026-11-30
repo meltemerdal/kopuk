@@ -8,9 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6B.3 — Makine yönetimi (listele, ekle, düzenle, sil)
->
-> _Nerede kaldım (6B.3) — Meltem, 30.11.2026:_ `MakineYonetimiActivity`, `YonetimMakineAdapter`, `activity_makine_yonetimi.xml`, `item_yonetim_makine.xml`, `dialog_makine.xml` yazıldı; `MakineDeposu`'na yönetici fonksiyonları eklendi (`camasirhaneleriGetir`, `yonetimIcinDinle`, `makineEkle` — kimlik/sıra otomatik, `makineGuncelle`, `makineSil`). Panelde "Makineler" kartı bağlandı. **Run** ile ekleme, düzenleme ("Kurutma01" → "Kurutma 01") ve silme denenmeli.
+> **Sıradaki adım:** 6B.4 — Arıza yönetimi (bildirimleri listele, makineyi onarıldı yap)
 >
 > _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
 > Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
@@ -115,7 +113,10 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
 - [x] 6B.2 Yönetici paneline giriş: yönetici giriş yapınca profilde "Yönetici paneli" butonu, panel ana ekranı — Meltem, 30.11.2026
   - `YoneticiPaneliActivity` (açılışta ikinci yetki kontrolü), `activity_yonetici_paneli.xml`, `satir_panel_karti.xml`; kartlar 6B.3–6B.5'te bağlanacak
   - Öğrenci hesabında buton görünmüyor (denendi)
-- [ ] 6B.3 Makine yönetimi: çamaşırhanedeki makineleri listeleme, formdan ekleme, düzenleme (ad, tür, kapasite), silme
+- [x] 6B.3 Makine yönetimi: çamaşırhanedeki makineleri listeleme, formdan ekleme, düzenleme (ad, kapasite), silme — Meltem, 30.11.2026
+  - `MakineYonetimiActivity`, `YonetimMakineAdapter`, `dialog_makine.xml`; `MakineDeposu` yönetici fonksiyonları
+  - Yeni makinenin kimliği (`y06`, `k04`…) ve sırası otomatik; ekleme transaction ile (üzerine yazma yok); tür sonradan değişmez; kullanımdaki makine silinemez
+  - Ekleme, düzenleme ("Kurutma01" → "Kurutma 01" düzeltildi) ve silme denendi
 - [ ] 6B.4 Arıza yönetimi: arıza bildirimlerini listeleme, makineyi "onarıldı" yapıp tekrar `BOS`'a çevirme
 - [ ] 6B.5 Çamaşırhane (blok) ekleme ve düzenleme
 
@@ -148,5 +149,6 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 6B.2–6B.3 | Yönetici paneli ekranı, makine ekle/düzenle/sil ekranı ve Firestore fonksiyonları | Claude ile yazıldı; emülatörde yönetici ve öğrenci hesabıyla denendi |
 | 6B.1 | Yönetici rolü tasarımı, güvenlik kuralları, YoneticiDeposu | Claude ile yazıldı; yönetici paneli fikri ve "konsoldan elle veri girmek zahmetli" tespiti bizim; konsol adımları ve deneme bizde |
 | 5.1–6.5 | WorkManager bildirimleri, ZXing QR okuma/üretme, QR ile başlatma, 15 dk kuralı, kurutma zinciri, unutulan çamaşır ve fotoğraflı arıza bildirimi | Antigravity (Gemini) ile yazıldı; Spark ücretsiz planda çalışan tasarım, Firestore kuralları ve birim testlerle doğrulandı |
