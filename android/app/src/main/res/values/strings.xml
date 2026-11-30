@@ -121,6 +121,14 @@
     <string name="bugun">Bugün</string>
     <string name="yarin">Yarın</string>
 
+    <!-- Çamaşırlarımı aldım (6.6) -->
+    <string name="camasirlarimi_aldim">Çamaşırlarımı aldım</string>
+    <string name="yikama_tamamlandi">%1$s boşaltıldı, teşekkürler!</string>
+    <string name="aktif_yikama">Aktif yıkama</string>
+    <string name="aktif_yikama_yok">Şu an çalışan bir yıkaman yok</string>
+    <string name="aktif_yikama_yok_aciklama">Rezervasyonun saati gelince makinenin üzerindeki QR kodu okutarak başlatabilirsin.</string>
+    <string name="rezervasyonlarim_ac">Rezervasyonlarım</string>
+
     <!-- Yönetici: çalışan makineler (6B.8) -->
     <string name="calisan_makineler">Çalışan makineler</string>
     <string name="calisan_makine_yok">Bu çamaşırhanede şu an çalışan makine yok.</string>

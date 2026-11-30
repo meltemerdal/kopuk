@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6.6 — "Çamaşırlarımı aldım": yıkama bitince sahibi makineyi boşaltır
+> **Sıradaki adım:** 6.7 — Unutulan çamaşır kuralı (10 dk sonra sıradaki öğrenci boşaltabilir)
 >
 > _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
 > Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
@@ -101,7 +101,10 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - [x] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün — Doğukan, 27.11.2026
   - `ArizaBildirActivity.kt`, `activity_ariza_bildir.xml` ve `veri/ArizaDeposu.kt` atomik batch ile `arizaBildirimleri` kaydı ekler ve makineyi `ARIZALI` yapar; `Asama5Ve6MantigiTest.kt` birim testleri eklendi
 
-- [ ] 6.6 "Çamaşırlarımı aldım": yıkama bitince Aktif ekranında buton; makine `BOS`, rezervasyon `TAMAMLANDI`, bekleyen hatırlatmalar iptal (30.11.2026'da eklendi)
+- [x] 6.6 "Çamaşırlarımı aldım": yıkama bitince Aktif ekranında buton; makine `BOS`, rezervasyon `TAMAMLANDI`, bekleyen hatırlatmalar iptal (30.11.2026'da eklendi) — Meltem, 30.11.2026
+  - `RezervasyonDeposu.yikamayiTamamla` (batch: makine → `BOS`, `BASLADI` rezervasyon → `TAMAMLANDI`); Aktif ekranında süre bitince "Çamaşırlarımı aldım" butonu; bildirimler iptal
+  - Aktif ekranındaki sahte süre kaldırıldı: çalışan yıkama yoksa "Şu an çalışan bir yıkaman yok" + Rezervasyonlarım butonu
+  - Denendi: konsoldan DOLU yapılan Yıkama 02 öğrenci tarafından boşaltıldı; boş durum ekranı göründü. Rezervasyonun `TAMAMLANDI` olması gerçek QR başlatmayla 7.3'te denenecek
 - [ ] 6.7 Unutulan çamaşır kuralı: bitişten 10 dk sonra makine ana sayfada "Bitti · çamaşır alınmadı" görünür, herhangi bir öğrenci "Çamaşırları çıkardım" diyerek boşaltabilir (30.11.2026'da eklendi)
 
 ## Aşama 6B — Yönetici paneli
@@ -145,7 +148,7 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
 ## Aşama 7 — Toparlama
 
 - [ ] 7.1 Boş liste, internet yok, yükleniyor durumları
-  - Bilinen eksik (30.11.2026): Aktif sekmesi, aktif yıkaması olmayan öğrenciye sahte bir süre (18:24, "Yıkama 03") gösteriyor; "Aktif yıkaman yok" demeli
+  - ✅ Aktif sekmesindeki sahte süre (18:24, "Yıkama 03") 6.6 sırasında düzeltildi: çalışan yıkama yoksa "Şu an çalışan bir yıkaman yok" boş durumu gösteriliyor
 - [ ] 7.2 Uygulama ikonu ve açılış görünümü
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → 6.6 ve 6.7'de çözülecek

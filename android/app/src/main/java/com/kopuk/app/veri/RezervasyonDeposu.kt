@@ -285,6 +285,48 @@ object RezervasyonDeposu {
             }
 
     /**
+     * Adım 6.6 — "Çamaşırlarımı aldım": yıkama bitince makinenin sahibi makineyi boşaltır.
+     * Tek batch'te: makine → BOS (kullanım alanları silinir) ve bu makinedeki BASLADI rezervasyonu → TAMAMLANDI.
+     * Güvenlik kuralları buna izin veriyor: öğrenci makinede sadece kullanım alanlarını,
+     * rezervasyonda sadece kendi belgesini değiştirebiliyor.
+     */
+    fun yikamayiTamamla(camasirhaneId: String, makineId: String, kullaniciId: String): Task<Void> =
+        db.collection(KOLEKSIYON)
+            .whereEqualTo("kullaniciId", kullaniciId)
+            .get()
+            .continueWithTask { gorev ->
+                val baslamisRezervasyonlar = gorev.result?.documents.orEmpty()
+                    .mapNotNull(::belgeyiRezervasyonaCevir)
+                    .filter {
+                        it.camasirhaneId == camasirhaneId &&
+                            it.makineId == makineId &&
+                            it.durum == RezervasyonDurumu.BASLADI
+                    }
+                val makineRef = db.collection("camasirhaneler").document(camasirhaneId)
+                    .collection("makineler").document(makineId)
+
+                db.runBatch { batch ->
+                    batch.update(
+                        makineRef,
+                        mapOf(
+                            "durum" to "BOS",
+                            "kullananId" to null,
+                            "program" to null,
+                            "baslangic" to null,
+                            "bitis" to null,
+                        ),
+                    )
+                    for (rez in baslamisRezervasyonlar) {
+                        batch.update(
+                            db.collection(KOLEKSIYON).document(rez.id),
+                            "durum",
+                            RezervasyonDurumu.TAMAMLANDI.name,
+                        )
+                    }
+                }
+            }
+
+    /**
      * Bir çamaşırhanedeki TÜM rezervasyonları başlangıç saatine göre canlı dinler (yönetici, adım 6B.7).
      * Durum 15 dk kuralına göre ekranda güncellenir ama veritabanına yazılmaz
      * (o rezervasyon yöneticinin değil; kural gereği sadece sahibi değiştirebilir).

@@ -16,7 +16,9 @@ import com.kopuk.app.bildirim.BildirimPlanlayici
 import com.kopuk.app.bildirim.BildirimYardimcisi
 import com.kopuk.app.databinding.ActivityAktifYikamaBinding
 import com.kopuk.app.databinding.SatirAdimBinding
+import com.google.firebase.auth.FirebaseAuth
 import com.kopuk.app.veri.MakineDeposu
+import com.kopuk.app.veri.RezervasyonDeposu
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -43,6 +45,12 @@ class AktifYikamaActivity : AppCompatActivity() {
     private var aktifMakineAdi: String = "Yıkama 03"
     private var kurutmaOnerisiGosterildi: Boolean = false
 
+    /**
+     * Kullanıcının Firestore'da gerçekten çalışan bir makinesi var mı?
+     * Yoksa ekran (şimdilik) örnek bir süre gösteriyor; "Çamaşırlarımı aldım" butonu o zaman çıkmamalı.
+     */
+    private var gercekYikamaVar: Boolean = false
+
     private val bildirimIzniIste = registerForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { verildi ->
@@ -62,21 +70,23 @@ class AktifYikamaActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.main.sistemCubuklarinaGoreBoslukVer()
 
-        val benimMakinem = MakineDeposu.benimMakinem()
-        aktifMakineId = benimMakinem?.id ?: "y03"
-        aktifMakineAdi = benimMakinem?.ad ?: "Yıkama 03"
-
-        binding.makineAdi.text = aktifMakineAdi
-        binding.programBilgisi.text = benimMakinem?.program ?: "Normal · 40°C · $TOPLAM_DAKIKA dk"
-
-        if (benimMakinem?.bitisMs != null) {
-            bitisZamani = benimMakinem.bitisMs
-        } else if (bitisZamani == 0L) {
-            bitisZamani = System.currentTimeMillis() + (18 * 60 + 24) * 1000L
-        }
-
         binding.geriButonu.setOnClickListener { finish() }
         binding.anaSayfaButonu.setOnClickListener { finish() }
+
+        // Çalışan bir yıkama yoksa sahte süre göstermek yerine boş durum ekranı (eskiden "Yıkama 03 · 18:24").
+        val benimMakinem = MakineDeposu.benimMakinem()
+        gercekYikamaVar = benimMakinem != null
+        if (benimMakinem == null) {
+            bosDurumuGoster()
+            return
+        }
+
+        aktifMakineId = benimMakinem.id
+        aktifMakineAdi = benimMakinem.ad
+        binding.makineAdi.text = aktifMakineAdi
+        binding.programBilgisi.text = benimMakinem.program ?: "Normal · 40°C · $TOPLAM_DAKIKA dk"
+        // Bitiş saati yoksa (eski/eksik veri) varsayılan program süresini kullan.
+        bitisZamani = benimMakinem.bitisMs ?: (System.currentTimeMillis() + TOPLAM_DAKIKA * 60_000L)
 
         // Adım 6.5: Fotoğraflı arıza bildirimi ekranını aç.
         binding.arizaButonu.setOnClickListener {
@@ -90,6 +100,9 @@ class AktifYikamaActivity : AppCompatActivity() {
 
         // Adım 6.3: İlk boş kurutma makinesini ayırmak için rezervasyon ekranını aç.
         binding.kurutmaButonu.setOnClickListener { bosKurutmaAyir() }
+
+        // Adım 6.6: Yıkama bitince makineyi boşalt ve rezervasyonu tamamla.
+        binding.camasirlariAldimButonu.setOnClickListener { yikamayiTamamla() }
 
         // Adım 5.1, 5.2 ve 6.4: Bildirim izni + 5 dk kala / bitince / 10 dk sonra hatırlatma.
         binding.bildirimAnahtari.setOnCheckedChangeListener { _, acik ->
@@ -111,7 +124,21 @@ class AktifYikamaActivity : AppCompatActivity() {
 
     override fun onStart() {
         super.onStart()
-        sayaciBaslat()
+        if (gercekYikamaVar) sayaciBaslat()
+    }
+
+    /** Çalışan yıkama yokken: geri sayım, adımlar, bildirim ve arıza/kurutma butonları gizlenir. */
+    private fun bosDurumuGoster() {
+        binding.makineAdi.setText(R.string.aktif_yikama)
+        binding.yikamaIcerigi.visibility = android.view.View.GONE
+        binding.bosDurum.visibility = android.view.View.VISIBLE
+        binding.arizaButonu.visibility = android.view.View.INVISIBLE
+        binding.kurutmaButonu.visibility = android.view.View.GONE
+        binding.camasirlariAldimButonu.visibility = android.view.View.GONE
+        binding.rezervasyonlarimButonu.setOnClickListener {
+            startActivity(Intent(this, RezervasyonlarimActivity::class.java))
+            finish()
+        }
     }
 
     override fun onStop() {
@@ -163,6 +190,26 @@ class AktifYikamaActivity : AppCompatActivity() {
         startActivity(intent)
     }
 
+    /**
+     * Adım 6.6: makineyi BOS, rezervasyonu TAMAMLANDI yapar; bekleyen hatırlatma bildirimlerini
+     * (5 dk kala / bitti / unutulan çamaşır) iptal eder ve ekranı kapatır.
+     */
+    private fun yikamayiTamamla() {
+        val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        binding.camasirlariAldimButonu.isEnabled = false
+        RezervasyonDeposu.yikamayiTamamla(MakineDeposu.sonCamasirhaneId, aktifMakineId, uid)
+            .addOnSuccessListener {
+                BildirimPlanlayici.yikamaBildirimleriniIptalEt(this)
+                bitisZamani = 0L // Bir sonraki açılışta eski süre kalmasın.
+                Toast.makeText(this, getString(R.string.yikama_tamamlandi, aktifMakineAdi), Toast.LENGTH_SHORT).show()
+                finish()
+            }
+            .addOnFailureListener { hata ->
+                binding.camasirlariAldimButonu.isEnabled = true
+                Toast.makeText(this, getString(R.string.hata_bilinmeyen, hata.localizedMessage), Toast.LENGTH_LONG).show()
+            }
+    }
+
     private fun ekraniGuncelle(kalanMs: Long) {
         val kalanSaniye = (kalanMs / 1000).toInt()
         val toplamSaniye = TOPLAM_DAKIKA * 60
@@ -173,6 +220,9 @@ class AktifYikamaActivity : AppCompatActivity() {
         } else {
             String.format("%02d:%02d", kalanSaniye / 60, kalanSaniye % 60)
         }
+        // Adım 6.6: süre bitince (ve gerçek bir yıkama varsa) "Çamaşırlarımı aldım" butonunu göster.
+        binding.camasirlariAldimButonu.visibility =
+            if (kalanSaniye == 0 && gercekYikamaVar) android.view.View.VISIBLE else android.view.View.GONE
         binding.ilerlemeHalkasi.progress = gecenSaniye * 100 / toplamSaniye
 
         val gecenDakika = gecenSaniye / 60
