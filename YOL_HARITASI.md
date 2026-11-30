@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6B.2 — Yönetici paneline giriş
+> **Sıradaki adım:** 6B.3 — Makine yönetimi (listele, ekle, düzenle, sil)
 >
 > _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
 > Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
@@ -110,7 +110,9 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - Kurallar konsolda yayında; yönetici hesabı `yonetici@kopuk.test` ("Yurt Görevlisi") konsoldan `yoneticiler`'e eklendi, profilde "Yönetici" rozeti görünüyor
   - Kurallar sıkılaştı: öğrenci makinede sadece `durum`/`kullananId`/`program`/`baslangic`/`bitis` alanlarını değiştirebilir, arızalı makineyi onaramaz
   - Kontrol edilecek: kural değişikliğinden sonra öğrenci hesabıyla rezervasyon, QR ile başlatma ve arıza bildirimi hâlâ çalışıyor mu (7.3'te de denenecek)
-- [ ] 6B.2 Yönetici paneline giriş: yönetici giriş yapınca profilde / ana sayfada "Yönetici paneli" butonu, panel ana ekranı
+- [x] 6B.2 Yönetici paneline giriş: yönetici giriş yapınca profilde "Yönetici paneli" butonu, panel ana ekranı — Meltem, 30.11.2026
+  - `YoneticiPaneliActivity` (açılışta ikinci yetki kontrolü), `activity_yonetici_paneli.xml`, `satir_panel_karti.xml`; kartlar 6B.3–6B.5'te bağlanacak
+  - Öğrenci hesabında buton görünmüyor (denendi)
 - [ ] 6B.3 Makine yönetimi: çamaşırhanedeki makineleri listeleme, formdan ekleme, düzenleme (ad, tür, kapasite), silme
 - [ ] 6B.4 Arıza yönetimi: arıza bildirimlerini listeleme, makineyi "onarıldı" yapıp tekrar `BOS`'a çevirme
 - [ ] 6B.5 Çamaşırhane (blok) ekleme ve düzenleme

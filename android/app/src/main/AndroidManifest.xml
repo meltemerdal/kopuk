@@ -40,6 +40,9 @@
             android:name=".ProfilActivity"
             android:exported="false" />
         <activity
+            android:name=".YoneticiPaneliActivity"
+            android:exported="false" />
+        <activity
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity

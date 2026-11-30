@@ -37,12 +37,19 @@ class ProfilActivity : AppCompatActivity() {
         yoneticiRozetiniGoster()
     }
 
-    /** Kullanıcı yöneticiyse adının altında "Yönetici" rozetini göster (adım 6B.1). */
+    /**
+     * Kullanıcı yöneticiyse adının altında "Yönetici" rozetini (6B.1)
+     * ve "Yönetici paneli" butonunu (6B.2) göster.
+     */
     private fun yoneticiRozetiniGoster() {
         val uid = auth.currentUser?.uid ?: return
         YoneticiDeposu.yoneticiMi(uid).addOnSuccessListener { yonetici ->
             if (isFinishing || isDestroyed) return@addOnSuccessListener
             binding.yoneticiRozeti.isVisible = yonetici
+            binding.yoneticiPaneliButonu.isVisible = yonetici
+        }
+        binding.yoneticiPaneliButonu.setOnClickListener {
+            startActivity(Intent(this, YoneticiPaneliActivity::class.java))
         }
     }
 

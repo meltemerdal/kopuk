@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yönetici panelindeki tek bir menü kartı: ikon, başlık, açıklama, ok.
+     activity_yonetici_paneli.xml bu düzeni <include> ile üç kez kullanır. -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:clickable="true"
+    android:focusable="true"
+    app:cardCornerRadius="20dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:minHeight="76dp"
+        android:orientation="horizontal"
+        android:padding="16dp">
+
+        <ImageView
+            android:id="@+id/kartIkonu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:backgroundTint="@color/senin_zemin"
+            android:importantForAccessibility="no"
+            android:padding="12dp"
+            app:tint="@color/senin_yazi"
+            tools:src="@drawable/ic_camasir" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/kartBasligi"
+                style="@style/Kopuk.AltBaslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Makineler" />
+
+            <TextView
+                android:id="@+id/kartAciklamasi"
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                tools:text="Makine ekle, düzenle, sil" />
+        </LinearLayout>
+
+        <ImageView
+            android:layout_width="20dp"
+            android:layout_height="20dp"
+            android:importantForAccessibility="no"
+            android:src="@drawable/ic_ileri"
+            app:tint="@color/yazi_ikincil" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

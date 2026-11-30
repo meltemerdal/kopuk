@@ -162,6 +162,21 @@
         </LinearLayout>
     </LinearLayout>
 
+    <!-- Sadece yöneticilerde görünen panel butonu (adım 6B.2) -->
+    <com.google.android.material.button.MaterialButton
+        android:id="@+id/yoneticiPaneliButonu"
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="10dp"
+        android:text="@string/yonetici_paneli"
+        android:textSize="15sp"
+        android:visibility="gone"
+        app:cornerRadius="16dp"
+        app:icon="@drawable/ic_ileri"
+        app:iconGravity="end"
+        tools:visibility="visible" />
+
     <!-- Çıkış butonu (altta) -->
     <com.google.android.material.button.MaterialButton
         android:id="@+id/cikisButonu"

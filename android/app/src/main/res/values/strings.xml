@@ -51,6 +51,17 @@
     <string name="konum_gosterim">%1$s · %2$d. Kat</string>
     <string name="cikis_yap">Çıkış yap</string>
     <string name="yonetici">Yönetici</string>
+
+    <!-- Yönetici paneli (6B.2) -->
+    <string name="yonetici_paneli">Yönetici paneli</string>
+    <string name="yonetici_paneli_aciklama">Çamaşırhaneleri, makineleri ve arıza bildirimlerini buradan yönet.</string>
+    <string name="panel_makineler">Makineler</string>
+    <string name="panel_makineler_aciklama">Makine ekle, düzenle, sil</string>
+    <string name="panel_arizalar">Arıza bildirimleri</string>
+    <string name="panel_arizalar_aciklama">Bildirimleri gör, onarılan makineyi tekrar aç</string>
+    <string name="panel_camasirhaneler">Çamaşırhaneler</string>
+    <string name="panel_camasirhaneler_aciklama">Blok ekle ve düzenle</string>
+    <string name="yetki_yok">Bu ekran sadece yöneticiler içindir.</string>
     <string name="cikis_onay_baslik">Çıkış yapılsın mı?</string>
     <string name="cikis_onay_mesaj">Tekrar girmek için e-posta ve şifreni yazman gerekecek.</string>
     <string name="vazgec">Vazgeç</string>
