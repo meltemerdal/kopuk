@@ -62,6 +62,29 @@
     <string name="panel_camasirhaneler">Çamaşırhaneler</string>
     <string name="panel_camasirhaneler_aciklama">Blok ekle ve düzenle</string>
     <string name="yetki_yok">Bu ekran sadece yöneticiler içindir.</string>
+
+    <!-- Makine yönetimi (6B.3) -->
+    <string name="camasirhane">Çamaşırhane</string>
+    <string name="makine_ekle">Makine ekle</string>
+    <string name="makineyi_duzenle">Makineyi düzenle</string>
+    <string name="makine_adi">Makine adı</string>
+    <string name="makine_turu">Tür</string>
+    <string name="kapasite_kg">Kapasite (kg)</string>
+    <string name="tur_degismez_ipucu">Tür sonradan değiştirilemez</string>
+    <string name="kaydet">Kaydet</string>
+    <string name="duzenle">Düzenle</string>
+    <string name="sil">Sil</string>
+    <string name="makine_satir_bilgi">%1$s · %2$s · %3$d kg</string>
+    <string name="makine_sil_baslik">%1$s silinsin mi?</string>
+    <string name="makine_sil_mesaj">Makine listeden kalkar ve geri alınamaz. Bu makine için yapılmış eski rezervasyonlar silinmez.</string>
+    <string name="makine_kullanimda_silinemez">Makine şu an kullanımda, bitince silebilirsin.</string>
+    <string name="makine_eklendi">%1$s eklendi</string>
+    <string name="makine_guncellendi">Makine güncellendi</string>
+    <string name="makine_silindi">Makine silindi</string>
+    <string name="hata_makine_adi">Makine adını yaz</string>
+    <string name="hata_kapasite">1–30 arasında bir sayı yaz</string>
+    <string name="camasirhanede_makine_yok">Bu çamaşırhanede henüz makine yok. "Makine ekle" ile başlayabilirsin.</string>
+    <string name="camasirhane_yok">Henüz hiç çamaşırhane yok. Önce çamaşırhane eklenmeli.</string>
     <string name="cikis_onay_baslik">Çıkış yapılsın mı?</string>
     <string name="cikis_onay_mesaj">Tekrar girmek için e-posta ve şifreni yazman gerekecek.</string>
     <string name="vazgec">Vazgeç</string>

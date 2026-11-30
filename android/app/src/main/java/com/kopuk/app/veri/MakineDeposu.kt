@@ -135,6 +135,99 @@ object MakineDeposu {
     fun bosSayisi(tur: MakineTuru): Int =
         sonMakineler.count { it.tur == tur && it.durum == MakineDurumu.BOS }
 
+    // ------------------------------------------------------------------
+    // Yönetici işlemleri (adım 6B.3). Güvenlik kuralları bunlara sadece
+    // yoneticiler/{uid} belgesi olan kullanıcıların izin verir.
+    // ------------------------------------------------------------------
+
+    /** Tüm çamaşırhaneleri (blok sırasıyla) bir kez okur. Yöneticinin hangi bloğu yöneteceğini seçmesi için. */
+    fun camasirhaneleriGetir(): Task<List<Camasirhane>> =
+        db.collection(KOLEKSIYON_CAMASIRHANELER).get()
+            .continueWith { gorev ->
+                gorev.result?.documents.orEmpty()
+                    .map {
+                        Camasirhane(
+                            id = it.id,
+                            ad = it.getString("ad").orEmpty(),
+                            blok = it.getString("blok").orEmpty(),
+                            konum = it.getString("konum").orEmpty(),
+                        )
+                    }
+                    .sortedBy { it.id }
+            }
+
+    /**
+     * Yönetim ekranı için bir çamaşırhanenin makinelerini canlı dinler.
+     * [makineleriDinle]'den farkı: ana sayfanın önbelleğine ([sonMakineler], [sonCamasirhaneId]) dokunmaz,
+     * böylece yönetici başka bir bloğu yönetirken kendi ana sayfası karışmaz.
+     */
+    fun yonetimIcinDinle(
+        camasirhaneId: String,
+        guncellendi: (List<Makine>) -> Unit,
+        hataOldu: (Exception) -> Unit,
+    ): ListenerRegistration =
+        makinelerKoleksiyonu(camasirhaneId)
+            .orderBy("sira")
+            .addSnapshotListener { anlik, hata ->
+                if (hata != null) {
+                    hataOldu(hata)
+                    return@addSnapshotListener
+                }
+                val simdi = System.currentTimeMillis()
+                guncellendi(anlik?.documents?.map { belgeyiMakineyeCevir(it, null, simdi) }.orEmpty())
+            }
+
+    /**
+     * Yeni makine ekler. Belge kimliği ve sıra numarası mevcut makinelere bakılarak otomatik verilir:
+     * yıkama → y01, y02…; kurutma → k01, k02…; sıra = en büyük sıra + 1.
+     * Aynı kimlikte bir makine varsa (iki yönetici aynı anda eklerse) üzerine yazmaz, hata verir.
+     */
+    fun makineEkle(
+        camasirhaneId: String,
+        mevcutMakineler: List<Makine>,
+        ad: String,
+        tur: MakineTuru,
+        kapasiteKg: Int,
+    ): Task<String> {
+        val yeniId = yeniMakineId(mevcutMakineler, tur)
+        val yeniSira = (mevcutMakineler.maxOfOrNull { it.sira } ?: 0) + 1
+        val ref = makinelerKoleksiyonu(camasirhaneId).document(yeniId)
+        val veri = hashMapOf<String, Any>(
+            "ad" to ad,
+            "tur" to tur.name,
+            "kapasiteKg" to kapasiteKg,
+            "sira" to yeniSira,
+            "durum" to MakineDurumu.BOS.name,
+        )
+        return db.runTransaction { islem ->
+            if (islem.get(ref).exists()) {
+                throw IllegalStateException("$yeniId kimlikli makine zaten var, tekrar dene.")
+            }
+            islem.set(ref, veri)
+            yeniId // İşlem başarılı olunca eklenen makinenin kimliğini döndür.
+        }
+    }
+
+    /** Makinenin adını ve kapasitesini günceller (tür değişmez, çünkü kimliğin harfi türe göre). */
+    fun makineGuncelle(camasirhaneId: String, makineId: String, ad: String, kapasiteKg: Int): Task<Void> =
+        makinelerKoleksiyonu(camasirhaneId).document(makineId)
+            .update(mapOf("ad" to ad, "kapasiteKg" to kapasiteKg))
+
+    fun makineSil(camasirhaneId: String, makineId: String): Task<Void> =
+        makinelerKoleksiyonu(camasirhaneId).document(makineId).delete()
+
+    /** Türün harfi + iki haneli sıradaki numara: mevcut y01, y02, y05 varsa yeni yıkama y06 olur. */
+    fun yeniMakineId(mevcutMakineler: List<Makine>, tur: MakineTuru): String {
+        val harf = if (tur == MakineTuru.KURUTMA) "k" else "y"
+        val enBuyuk = mevcutMakineler
+            .mapNotNull { m -> m.id.takeIf { it.startsWith(harf) }?.drop(1)?.toIntOrNull() }
+            .maxOrNull() ?: 0
+        return harf + (enBuyuk + 1).toString().padStart(2, '0')
+    }
+
+    private fun makinelerKoleksiyonu(camasirhaneId: String) =
+        db.collection(KOLEKSIYON_CAMASIRHANELER).document(camasirhaneId).collection(ALT_KOLEKSIYON_MAKINELER)
+
     /** Seçilen güne göre dolu olan rezervasyon saatleri (adım 4.2'de Firestore'a bağlanacak). */
     fun doluSaatler(gunIndeksi: Int): List<String> = when (gunIndeksi) {
         0 -> listOf("17:00", "18:00", "20:00", "21:00") // bugün

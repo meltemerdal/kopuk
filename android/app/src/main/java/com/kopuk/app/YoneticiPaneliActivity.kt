@@ -1,5 +1,6 @@
 package com.kopuk.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
@@ -35,8 +36,10 @@ class YoneticiPaneliActivity : AppCompatActivity() {
         kartiDoldur(binding.kartArizalar, R.drawable.ic_uyari, R.string.panel_arizalar, R.string.panel_arizalar_aciklama)
         kartiDoldur(binding.kartCamasirhaneler, R.drawable.ic_ev, R.string.panel_camasirhaneler, R.string.panel_camasirhaneler_aciklama)
 
-        // Alt ekranlar sıradaki adımlarda (6B.3–6B.5) bağlanacak.
-        binding.kartMakineler.root.setOnClickListener { yakinda() }
+        binding.kartMakineler.root.setOnClickListener {
+            startActivity(Intent(this, MakineYonetimiActivity::class.java)) // 6B.3
+        }
+        // Diğer ekranlar sıradaki adımlarda (6B.4, 6B.5) bağlanacak.
         binding.kartArizalar.root.setOnClickListener { yakinda() }
         binding.kartCamasirhaneler.root.setOnClickListener { yakinda() }
 

@@ -43,6 +43,9 @@
             android:name=".YoneticiPaneliActivity"
             android:exported="false" />
         <activity
+            android:name=".MakineYonetimiActivity"
+            android:exported="false" />
+        <activity
             android:name=".RezervasyonActivity"
             android:exported="false" />
         <activity

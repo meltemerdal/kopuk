@@ -10,6 +10,8 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 
 > **Sıradaki adım:** 6B.3 — Makine yönetimi (listele, ekle, düzenle, sil)
 >
+> _Nerede kaldım (6B.3) — Meltem, 30.11.2026:_ `MakineYonetimiActivity`, `YonetimMakineAdapter`, `activity_makine_yonetimi.xml`, `item_yonetim_makine.xml`, `dialog_makine.xml` yazıldı; `MakineDeposu`'na yönetici fonksiyonları eklendi (`camasirhaneleriGetir`, `yonetimIcinDinle`, `makineEkle` — kimlik/sıra otomatik, `makineGuncelle`, `makineSil`). Panelde "Makineler" kartı bağlandı. **Run** ile ekleme, düzenleme ("Kurutma01" → "Kurutma 01") ve silme denenmeli.
+>
 > _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
 > Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
 > Sunum QR çıktıları: [`docs/qr-kodlari/makine-qr-kodlari.html`](docs/qr-kodlari/makine-qr-kodlari.html).

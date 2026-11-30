@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Makine yönetimi listesindeki tek satır: ikon, ad, kimlik/tür/kapasite, durum, düzenle ve sil -->
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="10dp"
+    app:cardCornerRadius="18dp"
+    app:cardElevation="0dp"
+    app:strokeWidth="0dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="14dp"
+        android:paddingTop="12dp"
+        android:paddingEnd="6dp"
+        android:paddingBottom="12dp">
+
+        <ImageView
+            android:id="@+id/makineIkonu"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:importantForAccessibility="no"
+            android:padding="8dp"
+            tools:backgroundTint="@color/bos_zemin"
+            tools:src="@drawable/ic_camasir"
+            tools:tint="@color/bos_yazi" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <LinearLayout
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/makineAdi"
+                    style="@style/Kopuk.AltBaslik"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    tools:text="Yıkama 01" />
+
+                <TextView
+                    android:id="@+id/durumRozeti"
+                    style="@style/Kopuk.Rozet"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    tools:backgroundTint="@color/bos_zemin"
+                    tools:text="Boş"
+                    tools:textColor="@color/bos_yazi" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/makineBilgisi"
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="2dp"
+                tools:text="y01 · Yıkama · 8 kg" />
+        </LinearLayout>
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/duzenleButonu"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/duzenle"
+            app:icon="@drawable/ic_duzenle"
+            app:iconTint="@color/kopuk_lacivert" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/silButonu"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:contentDescription="@string/sil"
+            app:icon="@drawable/ic_sil"
+            app:iconTint="@color/dolu_yazi" />
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>
