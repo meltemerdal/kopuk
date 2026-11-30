@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 7.1 — Boş liste, internet yok, yükleniyor durumları
+> **Sıradaki adım:** 6B.6 — Yönetici ana sayfası (makineleri görür, rezervasyon yapamaz)
 >
 > _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
 > Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
@@ -101,7 +101,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - [x] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün — Doğukan, 27.11.2026
   - `ArizaBildirActivity.kt`, `activity_ariza_bildir.xml` ve `veri/ArizaDeposu.kt` atomik batch ile `arizaBildirimleri` kaydı ekler ve makineyi `ARIZALI` yapar; `Asama5Ve6MantigiTest.kt` birim testleri eklendi
 
-## Aşama 6B — Yönetici paneli ✅
+## Aşama 6B — Yönetici paneli
 
 Makineleri ve çamaşırhaneleri Firebase konsolundan elle girmek yerine, yurt görevlisinin uygulama içinden yönetebilmesi için (30.11.2026'da eklendi).
 Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu koleksiyona **sadece konsoldan** belge eklenir.
@@ -126,9 +126,16 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - Blok kayıt ekranındaki listeden (`@array/bloklar`) seçilir, kimlik bloktan üretilir (`b-blok`); blok sonradan değişmez; makinesi olan çamaşırhane silinemez
   - Denendi: B Blok eklendi → Makineler ekranından B Blok'a makine eklendi → B Blok'lu öğrencinin ana sayfasında göründü
 
+**Yöneticinin kendi görünümü** (30.11.2026'da eklendi): Yönetici giriş yapınca öğrenci ekranlarını görüyordu; Rezervasyon sekmesi "rezervasyon yok", Aktif sekmesi sahte bir süre gösteriyordu ve yönetici rezervasyon yapabiliyordu.
+
+- [ ] 6B.6 Yönetici ana sayfası: makineleri görür (öğrencilere bilgi verebilsin) ama **rezervasyon yapamaz**; makineye tıklayınca durum / kim kullanıyor / ne zaman biter / sıradaki rezervasyon bilgisi. Alt menü sekmeleri yöneticinin ekranlarına gider
+- [ ] 6B.7 Rezervasyonlar sekmesi (yönetici): çamaşırhanedeki tüm yaklaşan rezervasyonlar — makine, gün/saat, durum, öğrenci adı (kural: yönetici `kullanicilar`'ı okuyabilir)
+- [ ] 6B.8 Aktif sekmesi (yönetici): şu an çalışan makineler — kim kullanıyor, başlangıç, bitiş, kalan süre; süresi bittiği halde `DOLU` kalanları işaretleme ve "Boşalt"
+
 ## Aşama 7 — Toparlama
 
 - [ ] 7.1 Boş liste, internet yok, yükleniyor durumları
+  - Bilinen eksik (30.11.2026): Aktif sekmesi, aktif yıkaması olmayan öğrenciye sahte bir süre (18:24, "Yıkama 03") gösteriyor; "Aktif yıkaman yok" demeli
 - [ ] 7.2 Uygulama ikonu ve açılış görünümü
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor
