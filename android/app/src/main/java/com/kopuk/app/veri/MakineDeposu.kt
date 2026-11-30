@@ -301,8 +301,11 @@ object MakineDeposu {
     ): ListenerRegistration = durumaGoreDinle(camasirhaneId, MakineDurumu.DOLU, guncellendi, hataOldu)
 
     /**
-     * Yönetici makineyi elle boşaltır (6B.8): süresi bittiği halde DOLU kalan makineyi tekrar BOS yapar.
-     * (Yıkama bitince makineyi otomatik BOS yapan kod henüz yok — bkz. yol haritası 7.3.)
+     * Makineyi tekrar BOS yapar. İki yerden çağrılır:
+     * - Yönetici, süresi bittiği halde DOLU kalan makineyi elle boşaltır (6B.8).
+     * - Öğrenci, sahibinin 10 dk içinde almadığı çamaşırları çıkarıp makineyi boşaltır (6.7);
+     *   güvenlik kuralı 10 dk dolmadan buna izin vermez.
+     * (Sahibinin kendisi boşaltırken RezervasyonDeposu.yikamayiTamamla kullanılır, 6.6.)
      */
     fun makineyiBosalt(camasirhaneId: String, makineId: String): Task<Void> =
         makinelerKoleksiyonu(camasirhaneId).document(makineId).update(

@@ -125,6 +125,19 @@
     <string name="camasirlarimi_aldim">Çamaşırlarımı aldım</string>
     <string name="yikama_tamamlandi">%1$s boşaltıldı, teşekkürler!</string>
     <string name="aktif_yikama">Aktif yıkama</string>
+
+    <!-- Unutulan çamaşır kuralı (6.7) -->
+    <string name="durum_bitti">Bitti</string>
+    <string name="durum_alinmadi">Alınmadı</string>
+    <string name="detay_bitti_sahibi_bekleniyor">Bitti · sahibi bekleniyor</string>
+    <string name="detay_alinmadi">%1$d dk önce bitti · boşaltılabilir</string>
+    <string name="detay_senin_bitti">Bitti · çamaşırını al</string>
+    <string name="unutulan_baslik">%1$s · çamaşırlar alınmadı</string>
+    <string name="unutulan_mesaj">Bu makinedeki yıkama %1$d dk önce bitti ve sahibi 10 dakika içinde çamaşırlarını almadı. Çamaşırları makineden çıkardıysan makineyi boşaltıp kullanabilirsin.</string>
+    <string name="unutulan_bosalt">Çamaşırları çıkardım, boşalt</string>
+    <string name="unutulan_rezervasyon">Rezervasyon yap</string>
+    <string name="unutulan_bosaltildi">%1$s boşaltıldı, artık kullanabilirsin</string>
+    <string name="unutulan_henuz_degil">Sahibinin çamaşırlarını alması için 10 dakikası var.</string>
     <string name="aktif_yikama_yok">Şu an çalışan bir yıkaman yok</string>
     <string name="aktif_yikama_yok_aciklama">Rezervasyonun saati gelince makinenin üzerindeki QR kodu okutarak başlatabilirsin.</string>
     <string name="rezervasyonlarim_ac">Rezervasyonlarım</string>

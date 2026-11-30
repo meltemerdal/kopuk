@@ -2,7 +2,11 @@ package com.kopuk.app
 
 import android.content.Intent
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.widget.Toast
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.firebase.firestore.FirebaseFirestoreException
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -64,9 +68,23 @@ class MainActivity : AppCompatActivity() {
         ozetiGoster()
     }
 
+    /**
+     * Firestore'da bir şey değişmese de zaman akıyor: kalan süreler azalıyor, "Bitti" olan makine
+     * 10 dk sonra "Alınmadı" oluyor (6.7). Bu yüzden ekran açıkken listeyi 30 sn'de bir yeniden çiziyoruz.
+     */
+    private val zamanlayici = Handler(Looper.getMainLooper())
+    private val yenile = object : Runnable {
+        override fun run() {
+            ozetiGoster()
+            listeyiGoster()
+            zamanlayici.postDelayed(this, 30_000L)
+        }
+    }
+
     override fun onStart() {
         super.onStart()
         canliDinlemeyiBaslat()
+        zamanlayici.postDelayed(yenile, 30_000L)
     }
 
     override fun onResume() {
@@ -76,6 +94,7 @@ class MainActivity : AppCompatActivity() {
 
     override fun onStop() {
         super.onStop()
+        zamanlayici.removeCallbacks(yenile)
         // Ekran arka plana geçince Firestore dinleyicisini kapat (boşa okuma ve sızıntı olmasın).
         makineDinleyici?.remove()
         makineDinleyici = null
@@ -174,7 +193,10 @@ class MainActivity : AppCompatActivity() {
         binding.aktifYikamaKarti.isVisible = benimMakinem != null
         if (benimMakinem != null) {
             binding.aktifMakineAdi.text = benimMakinem.ad
-            binding.aktifKalanSure.text = getString(R.string.kalan_dk, benimMakinem.kalanDakika)
+            binding.aktifKalanSure.text = getString(
+                R.string.kalan_dk,
+                Makine.kalanDakikaHesapla(benimMakinem.durum, benimMakinem.bitisMs),
+            )
             binding.aktifProgram.text = getString(
                 R.string.aktif_alt_bilgi,
                 benimMakinem.program ?: "Normal · 40°C",
@@ -204,23 +226,63 @@ class MainActivity : AppCompatActivity() {
             return
         }
 
+        // Adım 6.7: sahibi 10 dk içinde çamaşırını almadıysa, öğrenci makineyi boşaltabilir.
+        if (makine.durum == MakineDurumu.DOLU && makine.unutulduMu()) {
+            unutulanMakinePenceresi(makine)
+            return
+        }
+
         when (makine.durum) {
             MakineDurumu.ARIZALI ->
                 Toast.makeText(this, R.string.arizali_makine_secilemez, Toast.LENGTH_SHORT).show()
             MakineDurumu.SENIN ->
                 startActivity(Intent(this, AktifYikamaActivity::class.java))
-            else -> {
-                // Hangi makine ve çamaşırhane seçildiğini rezervasyon ekranına "extra" olarak gönderiyoruz.
-                val intent = Intent(this, RezervasyonActivity::class.java)
-                intent.putExtra(RezervasyonActivity.EXTRA_MAKINE_ID, makine.id)
-                intent.putExtra(RezervasyonActivity.EXTRA_MAKINE_ADI, makine.ad)
-                intent.putExtra(
-                    RezervasyonActivity.EXTRA_CAMASIRHANE_ID,
-                    aktifCamasirhaneId ?: MakineDeposu.sonCamasirhaneId,
-                )
-                startActivity(intent)
-            }
+            else -> rezervasyonEkraniniAc(makine)
         }
+    }
+
+    private fun rezervasyonEkraniniAc(makine: Makine) {
+        // Hangi makine ve çamaşırhane seçildiğini rezervasyon ekranına "extra" olarak gönderiyoruz.
+        val intent = Intent(this, RezervasyonActivity::class.java)
+        intent.putExtra(RezervasyonActivity.EXTRA_MAKINE_ID, makine.id)
+        intent.putExtra(RezervasyonActivity.EXTRA_MAKINE_ADI, makine.ad)
+        intent.putExtra(
+            RezervasyonActivity.EXTRA_CAMASIRHANE_ID,
+            aktifCamasirhaneId ?: MakineDeposu.sonCamasirhaneId,
+        )
+        startActivity(intent)
+    }
+
+    /**
+     * Adım 6.7 — unutulan çamaşır: makine bitişten 10 dk sonra hâlâ DOLU ise öğrenciye
+     * "Çamaşırları çıkardım, boşalt" seçeneği sunulur. Güvenlik kuralı da 10 dk dolmadan
+     * başkasının boşaltmasına izin vermez (firebase/firestore.rules).
+     */
+    private fun unutulanMakinePenceresi(makine: Makine) {
+        val camasirhaneId = aktifCamasirhaneId ?: MakineDeposu.sonCamasirhaneId
+        MaterialAlertDialogBuilder(this)
+            .setTitle(getString(R.string.unutulan_baslik, makine.ad))
+            .setMessage(getString(R.string.unutulan_mesaj, makine.bitistenBeriDakika()))
+            .setNeutralButton(R.string.vazgec, null)
+            .setNegativeButton(R.string.unutulan_rezervasyon) { _, _ -> rezervasyonEkraniniAc(makine) }
+            .setPositiveButton(R.string.unutulan_bosalt) { _, _ ->
+                MakineDeposu.makineyiBosalt(camasirhaneId, makine.id)
+                    .addOnSuccessListener {
+                        Toast.makeText(this, getString(R.string.unutulan_bosaltildi, makine.ad), Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener { hata ->
+                        // Kural reddettiyse büyük ihtimalle 10 dk henüz dolmamış (telefon saati ileri olabilir).
+                        val mesaj = if (hata is FirebaseFirestoreException &&
+                            hata.code == FirebaseFirestoreException.Code.PERMISSION_DENIED
+                        ) {
+                            getString(R.string.unutulan_henuz_degil)
+                        } else {
+                            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+                        }
+                        Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
+                    }
+            }
+            .show()
     }
 
     private fun altMenuyuKur() {

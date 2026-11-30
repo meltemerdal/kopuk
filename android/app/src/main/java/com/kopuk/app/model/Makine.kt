@@ -32,7 +32,26 @@ data class Makine(
     fun ilerlemeYuzdesi(simdiMs: Long = System.currentTimeMillis()): Int =
         ilerlemeYuzdesiHesapla(baslangicMs, bitisMs, simdiMs)
 
+    /** Program bitti mi? (Makine hâlâ DOLU görünüyor ama süresi dolmuş.) — adım 6.7 */
+    fun bittiMi(simdiMs: Long = System.currentTimeMillis()): Boolean =
+        (durum == MakineDurumu.DOLU || durum == MakineDurumu.SENIN) &&
+            bitisMs != null && simdiMs >= bitisMs
+
+    /**
+     * Unutulan çamaşır kuralı (adım 6.7): bitişten [UNUTMA_SURESI_MS] (10 dk) sonra hâlâ boşaltılmamışsa
+     * makine "unutulmuş" sayılır ve herhangi bir öğrenci boşaltabilir.
+     */
+    fun unutulduMu(simdiMs: Long = System.currentTimeMillis()): Boolean =
+        bittiMi(simdiMs) && simdiMs >= bitisMs!! + UNUTMA_SURESI_MS
+
+    /** Bitişten bu yana geçen dakika (bitmemişse 0). */
+    fun bitistenBeriDakika(simdiMs: Long = System.currentTimeMillis()): Int =
+        if (!bittiMi(simdiMs)) 0 else ((simdiMs - bitisMs!!) / 60_000L).toInt()
+
     companion object {
+        /** Bitişten sonra sahibine tanınan süre; sonrasında başkası boşaltabilir (6.7). Kurallarla aynı: 10 dk. */
+        const val UNUTMA_SURESI_MS: Long = 10 * 60_000L
+
         /** Firestore'daki "YIKAMA" / "KURUTMA" metnini enum'a çevirir. */
         fun turCozumle(deger: String?): MakineTuru =
             if (deger.equals("KURUTMA", ignoreCase = true)) MakineTuru.KURUTMA else MakineTuru.YIKAMA

@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6.7 — Unutulan çamaşır kuralı (10 dk sonra sıradaki öğrenci boşaltabilir)
+> **Sıradaki adım:** 7.1 — Boş liste, internet yok, yükleniyor durumları
 >
 > _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
 > Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
@@ -105,9 +105,12 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
   - `RezervasyonDeposu.yikamayiTamamla` (batch: makine → `BOS`, `BASLADI` rezervasyon → `TAMAMLANDI`); Aktif ekranında süre bitince "Çamaşırlarımı aldım" butonu; bildirimler iptal
   - Aktif ekranındaki sahte süre kaldırıldı: çalışan yıkama yoksa "Şu an çalışan bir yıkaman yok" + Rezervasyonlarım butonu
   - Denendi: konsoldan DOLU yapılan Yıkama 02 öğrenci tarafından boşaltıldı; boş durum ekranı göründü. Rezervasyonun `TAMAMLANDI` olması gerçek QR başlatmayla 7.3'te denenecek
-- [ ] 6.7 Unutulan çamaşır kuralı: bitişten 10 dk sonra makine ana sayfada "Bitti · çamaşır alınmadı" görünür, herhangi bir öğrenci "Çamaşırları çıkardım" diyerek boşaltabilir (30.11.2026'da eklendi)
+- [x] 6.7 Unutulan çamaşır kuralı: bitişten 10 dk sonra makine ana sayfada "Bitti · çamaşır alınmadı" görünür, herhangi bir öğrenci "Çamaşırları çıkardım" diyerek boşaltabilir (30.11.2026'da eklendi) — Meltem, 30.11.2026
+  - `Makine.bittiMi` / `unutulduMu` / `bitistenBeriDakika`; ana sayfa kartında "Bitti" ve turuncu "Alınmadı"; liste 30 sn'de bir yenileniyor; "Alınmadı" makinede "Çamaşırları çıkardım, boşalt" penceresi
+  - Kural `doluMakineyiBosaltabilir`: DOLU → BOS sadece kullanan kişi ya da bitişten 10 dk sonra herkes (sunucu saatiyle); konsolda yayınlandı
+  - Denendi: deneme4'ün 15 dk önce biten makinesini test1 boşalttı
 
-## Aşama 6B — Yönetici paneli
+## Aşama 6B — Yönetici paneli ✅
 
 Makineleri ve çamaşırhaneleri Firebase konsolundan elle girmek yerine, yurt görevlisinin uygulama içinden yönetebilmesi için (30.11.2026'da eklendi).
 Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu koleksiyona **sadece konsoldan** belge eklenir.
@@ -151,8 +154,8 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - ✅ Aktif sekmesindeki sahte süre (18:24, "Yıkama 03") 6.6 sırasında düzeltildi: çalışan yıkama yoksa "Şu an çalışan bir yıkaman yok" boş durumu gösteriliyor
 - [ ] 7.2 Uygulama ikonu ve açılış görünümü
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
-  - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → 6.6 ve 6.7'de çözülecek
-  - Yöneticinin "Boşalt"ı (6B.8) rezervasyonu `TAMAMLANDI` yapamıyor (kural: rezervasyonu sadece sahibi değiştirir)
+  - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → ✅ 6.6 ve 6.7'de çözüldü
+  - Yöneticinin "Boşalt"ı (6B.8) ve başka öğrencinin boşaltması (6.7) rezervasyonu `TAMAMLANDI` yapamıyor, sahibinin rezervasyonu `BASLADI` kalıyor (kural: rezervasyonu sadece sahibi değiştirir)
 - [ ] 7.4 Firestore güvenlik kurallarını sıkılaştır (herkes sadece kendi rezervasyonunu silebilsin vb.)
 
 ## Aşama 8 — Teslim (24.12.2026)

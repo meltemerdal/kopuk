@@ -60,7 +60,16 @@ class MakineAdapter(
 
         fun bagla(makine: Makine) {
             val context = binding.root.context
-            val gorunum = gorunumSec(makine.durum)
+            val simdi = System.currentTimeMillis()
+            // Adım 6.7: başkasının makinesi bitip 10 dk geçtiyse "Alınmadı" (turuncu), daha erkense "Bitti".
+            val unutuldu = makine.durum == MakineDurumu.DOLU && makine.unutulduMu(simdi)
+            val bitti = makine.bittiMi(simdi)
+            val gorunum = when {
+                unutuldu -> DurumGorunumu(R.string.durum_alinmadi, R.color.uyari_zemin, R.color.dolu_yazi)
+                bitti && makine.durum == MakineDurumu.DOLU ->
+                    DurumGorunumu(R.string.durum_bitti, R.color.dolu_zemin, R.color.dolu_yazi)
+                else -> gorunumSec(makine.durum)
+            }
             val zemin = ColorStateList.valueOf(ContextCompat.getColor(context, gorunum.zemin))
             val renk = ContextCompat.getColor(context, gorunum.renk)
 
@@ -76,16 +85,23 @@ class MakineAdapter(
             binding.durumRozeti.backgroundTintList = zemin
             binding.durumRozeti.setTextColor(renk)
 
-            binding.makineDetayi.text = when (makine.durum) {
-                MakineDurumu.BOS -> context.getString(R.string.hemen_kullanilabilir)
-                MakineDurumu.DOLU -> context.getString(R.string.kalan_dk_kaldi, makine.kalanDakika)
-                MakineDurumu.SENIN -> context.getString(R.string.senin_kalan, makine.kalanDakika)
-                MakineDurumu.ARIZALI -> context.getString(R.string.ariza_bildirildi)
+            binding.makineDetayi.text = when {
+                makine.durum == MakineDurumu.BOS -> context.getString(R.string.hemen_kullanilabilir)
+                makine.durum == MakineDurumu.ARIZALI -> context.getString(R.string.ariza_bildirildi)
+                unutuldu -> context.getString(R.string.detay_alinmadi, makine.bitistenBeriDakika(simdi))
+                bitti && makine.durum == MakineDurumu.SENIN -> context.getString(R.string.detay_senin_bitti)
+                bitti -> context.getString(R.string.detay_bitti_sahibi_bekleniyor)
+                makine.durum == MakineDurumu.SENIN -> context.getString(R.string.senin_kalan, kalanDakika(makine, simdi))
+                else -> context.getString(R.string.kalan_dk_kaldi, kalanDakika(makine, simdi))
             }
 
             // Arızalı makine soluk görünsün.
             binding.root.alpha = if (makine.durum == MakineDurumu.ARIZALI) 0.7f else 1f
             binding.root.setOnClickListener { tiklandi(makine) }
         }
+
+        /** Kalan dakikayı bağlama anındaki saate göre hesaplar (liste düzenli yenilendiği için akar). */
+        private fun kalanDakika(makine: Makine, simdi: Long): Int =
+            Makine.kalanDakikaHesapla(makine.durum, makine.bitisMs, simdi)
     }
 }

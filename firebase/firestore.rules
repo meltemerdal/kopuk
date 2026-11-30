@@ -56,6 +56,16 @@ service cloud.firestore {
       match /makineler/{makineId} {
         allow read: if girisYapmis();
 
+        // Dolu bir makineyi BOS yapmak (6.6, 6.7): ya makineyi kullanan kişinin kendisi,
+        // ya da bitişten 10 dakika geçmişse (unutulan çamaşır kuralı) herhangi bir öğrenci.
+        // Diğer geçişler (BOS → DOLU QR ile başlatma, → ARIZALI arıza bildirimi) bu kontrolden etkilenmez.
+        function doluMakineyiBosaltabilir() {
+          return !(resource.data.durum == 'DOLU' && request.resource.data.durum == 'BOS')
+            || resource.data.get('kullananId', null) == request.auth.uid
+            || (resource.data.get('bitis', null) != null
+                && request.time > resource.data.bitis + duration.value(10, 'm'));
+        }
+
         // Makine ekleme ve silme sadece yönetici (6B.3).
         allow create, delete: if yonetici();
 
@@ -70,7 +80,9 @@ service cloud.firestore {
                .hasOnly(['durum', 'kullananId', 'program', 'baslangic', 'bitis'])
           && request.resource.data.durum in ['BOS', 'DOLU', 'ARIZALI']
           && (resource.data.durum != 'ARIZALI' || request.resource.data.durum == 'ARIZALI')
+          && doluMakineyiBosaltabilir()
         );
+
       }
     }
 
