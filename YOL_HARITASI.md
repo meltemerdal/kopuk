@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 7.1 — Boş liste, internet yok, yükleniyor durumları
+> **Sıradaki adım:** 6B.1 — Yönetici rolü ve güvenlik kuralları
 >
 > _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
 > Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
@@ -100,6 +100,17 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
   - `BildirimPlanlayici` üzerinden yıkama bitiminden 10 dk sonra üçüncü WorkManager bildirimi planlanır
 - [x] 6.5 Arıza bildirimi (isteğe bağlı fotoğrafla), arızalı makine listede "Arızalı" görünsün — Doğukan, 27.11.2026
   - `ArizaBildirActivity.kt`, `activity_ariza_bildir.xml` ve `veri/ArizaDeposu.kt` atomik batch ile `arizaBildirimleri` kaydı ekler ve makineyi `ARIZALI` yapar; `Asama5Ve6MantigiTest.kt` birim testleri eklendi
+
+## Aşama 6B — Yönetici paneli
+
+Makineleri ve çamaşırhaneleri Firebase konsolundan elle girmek yerine, yurt görevlisinin uygulama içinden yönetebilmesi için (30.11.2026'da eklendi).
+Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu koleksiyona **sadece konsoldan** belge eklenir.
+
+- [ ] 6B.1 Yönetici rolü: `yoneticiler/{uid}` koleksiyonu, güvenlik kuralları (makine/çamaşırhane yazma ve arıza kapatma sadece yöneticiye), uygulamada "yönetici mi?" kontrolü
+- [ ] 6B.2 Yönetici paneline giriş: yönetici giriş yapınca profilde / ana sayfada "Yönetici paneli" butonu, panel ana ekranı
+- [ ] 6B.3 Makine yönetimi: çamaşırhanedeki makineleri listeleme, formdan ekleme, düzenleme (ad, tür, kapasite), silme
+- [ ] 6B.4 Arıza yönetimi: arıza bildirimlerini listeleme, makineyi "onarıldı" yapıp tekrar `BOS`'a çevirme
+- [ ] 6B.5 Çamaşırhane (blok) ekleme ve düzenleme
 
 ## Aşama 7 — Toparlama
 
