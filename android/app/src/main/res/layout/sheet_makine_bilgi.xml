@@ -1,0 +1,151 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Yöneticinin bir makineye tıklayınca gördüğü alt pencere (6B.6): durum, kullanan, süre, sıradaki rezervasyon -->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingHorizontal="24dp"
+    android:paddingTop="8dp"
+    android:paddingBottom="32dp">
+
+    <!-- Başlık: ikon + ad + durum rozeti -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal">
+
+        <ImageView
+            android:id="@+id/makineIkonu"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:importantForAccessibility="no"
+            android:padding="10dp"
+            tools:backgroundTint="@color/bos_zemin"
+            tools:src="@drawable/ic_camasir"
+            tools:tint="@color/bos_yazi" />
+
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="14dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <TextView
+                android:id="@+id/makineAdi"
+                style="@style/Kopuk.Baslik"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Yıkama 02" />
+
+            <TextView
+                android:id="@+id/turKapasite"
+                style="@style/Kopuk.Ikincil"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                tools:text="Yıkama · 8 kg" />
+        </LinearLayout>
+
+        <TextView
+            android:id="@+id/durumRozeti"
+            style="@style/Kopuk.Rozet"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:backgroundTint="@color/dolu_zemin"
+            tools:text="Dolu"
+            tools:textColor="@color/dolu_yazi" />
+    </LinearLayout>
+
+    <!-- Sadece makine doluyken görünen kullanım bilgileri -->
+    <LinearLayout
+        android:id="@+id/kullanimBilgileri"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:background="@drawable/bg_yuvarlak_kutu"
+        android:backgroundTint="@color/arka_plan"
+        android:orientation="vertical"
+        android:padding="14dp"
+        android:visibility="gone"
+        tools:visibility="visible">
+
+        <TextView
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/bilgi_kullanan"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/kullananAdi"
+            style="@style/Kopuk.AltBaslik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Meltem Erdal (@meltem)" />
+
+        <TextView
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/bilgi_program"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/program"
+            style="@style/Kopuk.AltBaslik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="Normal · 45 dk" />
+
+        <TextView
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/bilgi_zaman"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/zaman"
+            style="@style/Kopuk.AltBaslik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="14:05 → 14:50" />
+
+        <TextView
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/bilgi_kalan"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/kalanSure"
+            style="@style/Kopuk.AltBaslik"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            tools:text="18 dk" />
+    </LinearLayout>
+
+    <!-- Sıradaki rezervasyon (her durumda) -->
+    <TextView
+        style="@style/Kopuk.Ikincil"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="16dp"
+        android:text="@string/bilgi_siradaki"
+        android:textSize="12sp" />
+
+    <TextView
+        android:id="@+id/siradaki"
+        style="@style/Kopuk.AltBaslik"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="@string/bilgi_yukleniyor"
+        tools:text="Bugün 19:00 · Ahmet Yılmaz" />
+</LinearLayout>

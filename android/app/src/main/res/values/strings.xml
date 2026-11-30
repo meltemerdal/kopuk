@@ -97,6 +97,22 @@
     <string name="makine_onarildi">%1$s tekrar kullanıma açıldı</string>
     <string name="ariza_fotografi">Arıza fotoğrafı</string>
 
+    <!-- Yönetici ana sayfası: makine bilgi kartı (6B.6) -->
+    <string name="bilgi_tur_kapasite">%1$s · %2$d kg</string>
+    <string name="bilgi_kullanan">Kullanan</string>
+    <string name="bilgi_program">Program</string>
+    <string name="bilgi_zaman">Başlangıç → Bitiş</string>
+    <string name="bilgi_zaman_deger">%1$s → %2$s</string>
+    <string name="bilgi_kalan">Kalan süre</string>
+    <string name="bilgi_kalan_deger">%1$d dk</string>
+    <string name="bilgi_suresi_doldu">Süresi doldu, makine hâlâ Dolu görünüyor</string>
+    <string name="bilgi_siradaki">Sıradaki rezervasyon</string>
+    <string name="bilgi_siradaki_deger">%1$s · %2$s</string>
+    <string name="bilgi_siradaki_yok">Bekleyen rezervasyon yok</string>
+    <string name="bilgi_yukleniyor">Yükleniyor…</string>
+    <string name="bilgi_bilinmeyen_kullanici">Bilinmeyen kullanıcı</string>
+    <string name="yonetici_sekme_yakinda">Bu sekmenin yönetici görünümü sıradaki adımda gelecek.</string>
+
     <!-- Çamaşırhane yönetimi (6B.5) -->
     <string name="camasirhane_ekle">Çamaşırhane ekle</string>
     <string name="camasirhaneyi_duzenle">Çamaşırhaneyi düzenle</string>

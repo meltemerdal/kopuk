@@ -15,6 +15,7 @@ import com.kopuk.app.model.MakineDurumu
 import com.kopuk.app.model.MakineTuru
 import com.kopuk.app.veri.KullaniciDeposu
 import com.kopuk.app.veri.MakineDeposu
+import com.kopuk.app.veri.YoneticiDeposu
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -28,6 +29,13 @@ class MainActivity : AppCompatActivity() {
     private val auth = FirebaseAuth.getInstance()
     private var makineDinleyici: ListenerRegistration? = null
     private var aktifCamasirhaneId: String? = null
+
+    /**
+     * Giriş yapan yönetici mi? (adım 6B.6) Yönetici makineleri görür ama rezervasyon yapamaz;
+     * makineye tıklayınca bilgi kartı açılır, sekmeler yönetici ekranlarına gider.
+     * null = henüz kontrol edilmedi.
+     */
+    private var yonetici: Boolean? = null
 
     // Karta tıklanınca ne olacağını adaptöre fonksiyon olarak veriyoruz.
     private val adapter = MakineAdapter { makine -> makineTiklandi(makine) }
@@ -85,6 +93,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.canliDurum.setText(R.string.canli_yukleniyor)
+
+        // Rolü bir kez öğren (6B.6). Sonuç gelene kadar makineye tıklanırsa öğrenci gibi davranılmasın diye
+        // makineTiklandi() null durumunu da kontrol ediyor.
+        if (yonetici == null) {
+            YoneticiDeposu.yoneticiMi(uid).addOnSuccessListener { yonetici = it }
+        }
 
         // Blok daha önce çözüldüyse tekrar profil sorgusu atmadan doğrudan dinlemeye başla.
         val mevcutId = aktifCamasirhaneId
@@ -181,6 +195,15 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun makineTiklandi(makine: Makine) {
+        // Rol henüz öğrenilmediyse (ilk birkaç milisaniye) hiçbir şey yapma.
+        val rol = yonetici ?: return
+
+        // Yönetici: rezervasyon yok, makinenin bilgi kartı (6B.6).
+        if (rol) {
+            MakineBilgiKarti.goster(this, makine, aktifCamasirhaneId ?: MakineDeposu.sonCamasirhaneId)
+            return
+        }
+
         when (makine.durum) {
             MakineDurumu.ARIZALI ->
                 Toast.makeText(this, R.string.arizali_makine_secilemez, Toast.LENGTH_SHORT).show()
@@ -205,12 +228,22 @@ class MainActivity : AppCompatActivity() {
             when (sekme.itemId) {
                 R.id.menu_ana_sayfa -> true
                 R.id.menu_rezervasyon -> {
-                    // Rezervasyonlarım ekranını aç (adım 4.4).
-                    startActivity(Intent(this, RezervasyonlarimActivity::class.java))
+                    if (yonetici == true) {
+                        // Yöneticinin "tüm rezervasyonlar" ekranı 6B.7'de gelecek.
+                        Toast.makeText(this, R.string.yonetici_sekme_yakinda, Toast.LENGTH_SHORT).show()
+                    } else {
+                        // Rezervasyonlarım ekranını aç (adım 4.4).
+                        startActivity(Intent(this, RezervasyonlarimActivity::class.java))
+                    }
                     false // Sekme seçili kalmasın, ana sayfada kalıyoruz.
                 }
                 R.id.menu_aktif -> {
-                    startActivity(Intent(this, AktifYikamaActivity::class.java))
+                    if (yonetici == true) {
+                        // Yöneticinin "çalışan makineler" ekranı 6B.8'de gelecek.
+                        Toast.makeText(this, R.string.yonetici_sekme_yakinda, Toast.LENGTH_SHORT).show()
+                    } else {
+                        startActivity(Intent(this, AktifYikamaActivity::class.java))
+                    }
                     false
                 }
                 R.id.menu_profil -> {

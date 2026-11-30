@@ -34,6 +34,9 @@ service cloud.firestore {
     // kullanicilar/{kullaniciId}: her kullanıcının profil bilgileri (ad, kullanıcı adı, blok, kat)
     match /kullanicilar/{kullaniciId} {
       allow read, write: if kendisi(kullaniciId);
+      // Yönetici öğrencilerin profilini okuyabilir: makineyi kimin kullandığını ve
+      // rezervasyonun kime ait olduğunu adıyla görebilsin diye (6B.6, 6B.7). Yazamaz.
+      allow read: if yonetici();
     }
 
     // yoneticiler/{uid}: yönetici (yurt görevlisi) listesi (adım 6B.1)

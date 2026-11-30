@@ -284,6 +284,24 @@ object RezervasyonDeposu {
                 guncellendi(liste)
             }
 
+    /**
+     * Bir makinenin sıradaki (henüz başlamamış, 15 dk kuralı dolmamış) rezervasyonu; yoksa null.
+     * Yöneticinin makine bilgi kartı için (adım 6B.6). Tek alanlı sorgu (makineId), geri kalan süzme kodda;
+     * böylece Firestore'da ek "bileşik dizin" oluşturmak gerekmiyor.
+     */
+    fun siradakiRezervasyon(camasirhaneId: String, makineId: String): Task<Rezervasyon?> =
+        db.collection(KOLEKSIYON)
+            .whereEqualTo("makineId", makineId)
+            .get()
+            .continueWith { gorev ->
+                val simdiMs = System.currentTimeMillis()
+                gorev.result?.documents.orEmpty()
+                    .mapNotNull(::belgeyiRezervasyonaCevir)
+                    .filter { it.camasirhaneId == camasirhaneId }
+                    .filter { it.efektifDurum(simdiMs) == RezervasyonDurumu.BEKLIYOR }
+                    .minByOrNull { it.baslangicMs }
+            }
+
     private fun belgeVerisi(
         kullaniciId: String,
         camasirhaneId: String,
