@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 6B.1 — Yönetici rolü ve güvenlik kuralları
+> **Sıradaki adım:** 6B.2 — Yönetici paneline giriş
 >
 > _Konsol adımları tamam ✅:_ Aşama 3–6 kuralları konsolda yayında (Doğukan, 27.11.2026 15:06). Örnek veriler eklendi: `camasirhaneler/a-blok` + `makineler` altında 8 makine (`y01`–`y05`, `k01`–`k03`; `y05` ARIZALI) — Meltem, 30.11.2026. Uygulamada ana sayfa listesi Firestore'dan geliyor.
 > Not: Sadece **A Blok**'ta makine var; deneme hesaplarının `blok` alanı `A Blok` olmalı. `b-blok`, `c-blok`, `d-blok` belgeleri henüz eklenmedi.
@@ -106,7 +106,10 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 Makineleri ve çamaşırhaneleri Firebase konsolundan elle girmek yerine, yurt görevlisinin uygulama içinden yönetebilmesi için (30.11.2026'da eklendi).
 Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu koleksiyona **sadece konsoldan** belge eklenir.
 
-- [ ] 6B.1 Yönetici rolü: `yoneticiler/{uid}` koleksiyonu, güvenlik kuralları (makine/çamaşırhane yazma ve arıza kapatma sadece yöneticiye), uygulamada "yönetici mi?" kontrolü
+- [x] 6B.1 Yönetici rolü: `yoneticiler/{uid}` koleksiyonu, güvenlik kuralları (makine/çamaşırhane yazma ve arıza kapatma sadece yöneticiye), uygulamada "yönetici mi?" kontrolü — Meltem, 30.11.2026
+  - Kurallar konsolda yayında; yönetici hesabı `yonetici@kopuk.test` ("Yurt Görevlisi") konsoldan `yoneticiler`'e eklendi, profilde "Yönetici" rozeti görünüyor
+  - Kurallar sıkılaştı: öğrenci makinede sadece `durum`/`kullananId`/`program`/`baslangic`/`bitis` alanlarını değiştirebilir, arızalı makineyi onaramaz
+  - Kontrol edilecek: kural değişikliğinden sonra öğrenci hesabıyla rezervasyon, QR ile başlatma ve arıza bildirimi hâlâ çalışıyor mu (7.3'te de denenecek)
 - [ ] 6B.2 Yönetici paneline giriş: yönetici giriş yapınca profilde / ana sayfada "Yönetici paneli" butonu, panel ana ekranı
 - [ ] 6B.3 Makine yönetimi: çamaşırhanedeki makineleri listeleme, formdan ekleme, düzenleme (ad, tür, kapasite), silme
 - [ ] 6B.4 Arıza yönetimi: arıza bildirimlerini listeleme, makineyi "onarıldı" yapıp tekrar `BOS`'a çevirme
@@ -117,6 +120,7 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
 - [ ] 7.1 Boş liste, internet yok, yükleniyor durumları
 - [ ] 7.2 Uygulama ikonu ve açılış görünümü
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
+  - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor
 - [ ] 7.4 Firestore güvenlik kurallarını sıkılaştır (herkes sadece kendi rezervasyonunu silebilsin vb.)
 
 ## Aşama 8 — Teslim (24.12.2026)
@@ -140,4 +144,5 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 6B.1 | Yönetici rolü tasarımı, güvenlik kuralları, YoneticiDeposu | Claude ile yazıldı; yönetici paneli fikri ve "konsoldan elle veri girmek zahmetli" tespiti bizim; konsol adımları ve deneme bizde |
 | 5.1–6.5 | WorkManager bildirimleri, ZXing QR okuma/üretme, QR ile başlatma, 15 dk kuralı, kurutma zinciri, unutulan çamaşır ve fotoğraflı arıza bildirimi | Antigravity (Gemini) ile yazıldı; Spark ücretsiz planda çalışan tasarım, Firestore kuralları ve birim testlerle doğrulandı |

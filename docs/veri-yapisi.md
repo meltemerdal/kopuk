@@ -13,6 +13,7 @@ camasirhaneler/{camasirhaneId}             ← her blokun çamaşırhanesi      
    └─ makineler/{makineId}                 ← o çamaşırhanedeki makineler       (3.2)
 rezervasyonlar/{rezervasyonId}             ← tüm rezervasyonlar                (4.x)
 arizaBildirimleri/{bildirimId}             ← makine arıza bildirimleri         (6.5)
+yoneticiler/{uid}                          ← yurt görevlileri (yönetici rolü)  (6B.1)
 ```
 
 **Neden makineler alt koleksiyon?** Bir makine her zaman tek bir çamaşırhaneye aittir ve ana sayfa her zaman
@@ -103,16 +104,32 @@ o saat tekrar boş görünür.
 | `fotografUrl` | string \| null | İsteğe bağlı fotoğraf |
 | `tarih` | timestamp | |
 
+## `yoneticiler/{uid}` (adım 6B.1)
+
+Yurt görevlileri. Belge kimliği = yöneticinin Firebase Authentication `uid`'si. Bir kullanıcının bu koleksiyonda belgesi
+**varsa** yöneticidir; belgenin içeriği bilgi amaçlıdır.
+
+| Alan | Tür | Örnek | Açıklama |
+|---|---|---|---|
+| `ad` | string | `"Yurt Görevlisi"` | Kim olduğunu konsolda görmek için |
+
+Bu koleksiyona **uygulamadan yazılamaz**, belgeler sadece Firebase konsolundan eklenir. Rolü profildeki bir alanda
+(`kullanicilar/{uid}.rol`) tutmadık, çünkü kullanıcı kendi profilini yazabildiği için kendini yönetici yapabilirdi.
+
 ---
 
-## Güvenlik kuralları (planlanan)
+## Güvenlik kuralları
+
+İki rol var: **öğrenci** (giriş yapmış herkes) ve **yönetici** (`yoneticiler/{uid}` belgesi olan).
 
 | Koleksiyon | Okuma | Yazma |
 |---|---|---|
 | `kullanicilar/{uid}` | sadece kendisi | sadece kendisi |
-| `camasirhaneler`, `makineler` | giriş yapmış herkes | makine durumu: sadece makineyi başlatan/bitiren kullanıcı (6.1'de kesinleşecek); ekleme/silme: sadece konsoldan |
-| `rezervasyonlar` | giriş yapmış herkes (dolu saatleri görmek için) | oluşturma: kendi adına; iptal/güncelleme: sadece sahibi |
-| `arizaBildirimleri` | — | giriş yapmış herkes ekleyebilir |
+| `yoneticiler/{uid}` | sadece kendisi ("yönetici miyim?" kontrolü) | kimse (sadece konsol) |
+| `camasirhaneler` | giriş yapmış herkes | ekleme/düzenleme/silme: yönetici |
+| `makineler` | giriş yapmış herkes | ekleme/silme: yönetici · güncelleme: yönetici her alanı; öğrenci sadece `durum`, `kullananId`, `program`, `baslangic`, `bitis` (başlatma / arıza bildirme). Arızalı makineyi sadece yönetici onarır. |
+| `rezervasyonlar` | giriş yapmış herkes (dolu saatleri görmek için) | oluşturma: kendi adına; iptal/güncelleme: sadece sahibi (+15 dk kuralı) |
+| `arizaBildirimleri` | giriş yapmış herkes | ekleme: giriş yapmış herkes · çözüldü/silme: yönetici |
 
 Kurallar ilgili adımlarda [`firebase/firestore.rules`](../firebase/firestore.rules) dosyasına eklenir.
 

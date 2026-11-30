@@ -7,10 +7,9 @@ rules_version = '2';
 //   2) Firebase konsolu → Firestore Database → Rules sekmesine tamamını yapıştır → Publish
 //   3) Commit + push
 //
-// BAŞLANGIÇ (adım 1.4): Varsayılan olarak her şey kapalı.
-// Sadece giriş yapmış kullanıcı KENDİ profil belgesini okuyup yazabilir.
-// Makineler ve rezervasyonlar için kurallar, ilgili adımlarda (3.x, 4.x) eklenecek;
-// son hali 7.4'te sıkılaştırılacak.
+// Varsayılan olarak her şey kapalı; aşağıda izin verilenler açık.
+// İki rol var: öğrenci (giriş yapmış herkes) ve yönetici (yoneticiler/{uid} belgesi olan, adım 6B.1).
+// Son hali 7.4'te sıkılaştırılacak.
 
 service cloud.firestore {
   match /databases/{database}/documents {
@@ -25,22 +24,50 @@ service cloud.firestore {
       return girisYapmis() && request.auth.uid == kullaniciId;
     }
 
+    // İstek bir yöneticiden mi geliyor? (adım 6B.1)
+    // Yönetici = yoneticiler/{uid} belgesi olan kullanıcı. Bu belgeler sadece Firebase konsolundan eklenir.
+    function yonetici() {
+      return girisYapmis()
+        && exists(/databases/$(database)/documents/yoneticiler/$(request.auth.uid));
+    }
+
     // kullanicilar/{kullaniciId}: her kullanıcının profil bilgileri (ad, kullanıcı adı, blok, kat)
     match /kullanicilar/{kullaniciId} {
       allow read, write: if kendisi(kullaniciId);
     }
 
+    // yoneticiler/{uid}: yönetici (yurt görevlisi) listesi (adım 6B.1)
+    // Kullanıcı sadece KENDİ belgesini okuyabilir ("ben yönetici miyim?" kontrolü için).
+    // Uygulamadan kimse yazamaz: kimse kendini yönetici yapamasın diye ekleme sadece konsoldan.
+    match /yoneticiler/{uid} {
+      allow read: if kendisi(uid);
+    }
+
     // camasirhaneler/{camasirhaneId}: her blokun çamaşırhanesi (adım 3.2)
-    // Giriş yapmış tüm öğrenciler okuyabilir; ekleme/silme sadece Firebase konsolundan yapılır.
+    // Giriş yapmış tüm öğrenciler okuyabilir; ekleme/düzenleme/silme sadece yönetici (6B.5).
     match /camasirhaneler/{camasirhaneId} {
       allow read: if girisYapmis();
+      allow create, update, delete: if yonetici();
 
-      // camasirhaneler/{camasirhaneId}/makineler/{makineId}: o çamaşırhanedeki makineler (adım 3.2, 6.1, 6.5)
-      // Ekleme/silme sadece konsoldan; güncelleme QR ile başlatma (DOLU) ve arıza bildirimi (ARIZALI) için.
+      // camasirhaneler/{camasirhaneId}/makineler/{makineId}: o çamaşırhanedeki makineler (adım 3.2, 6.1, 6.5, 6B)
       match /makineler/{makineId} {
         allow read: if girisYapmis();
-        allow update: if girisYapmis()
-          && request.resource.data.durum in ['BOS', 'DOLU', 'ARIZALI'];
+
+        // Makine ekleme ve silme sadece yönetici (6B.3).
+        allow create, delete: if yonetici();
+
+        // Güncelleme:
+        // - Yönetici her şeyi değiştirebilir (ad, tür, kapasite, sıra; arızalıyı onarıp BOS yapma — 6B.3, 6B.4).
+        // - Öğrenci sadece kullanım alanlarını değiştirebilir (QR ile başlatma → DOLU, bitirme → BOS,
+        //   arıza bildirimi → ARIZALI). Adı, kapasiteyi vb. değiştiremez.
+        //   Arızalı bir makineyi öğrenci tekrar kullanılabilir yapamaz; onu sadece yönetici onarır.
+        allow update: if yonetici() || (
+          girisYapmis()
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['durum', 'kullananId', 'program', 'baslangic', 'bitis'])
+          && request.resource.data.durum in ['BOS', 'DOLU', 'ARIZALI']
+          && (resource.data.durum != 'ARIZALI' || request.resource.data.durum == 'ARIZALI')
+        );
       }
     }
 
@@ -77,6 +104,8 @@ service cloud.firestore {
       allow read: if girisYapmis();
       allow create: if girisYapmis()
         && request.resource.data.kullaniciId == request.auth.uid;
+      // Bildirimi "çözüldü" yapmak ya da silmek sadece yönetici (6B.4).
+      allow update, delete: if yonetici();
     }
 
     // Yukarıda izin verilmeyen her şey kapalı (Firestore'da varsayılan budur).

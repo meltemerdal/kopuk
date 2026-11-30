@@ -50,6 +50,7 @@
     <string name="kullanici_adi_gosterim">\@%1$s</string>
     <string name="konum_gosterim">%1$s · %2$d. Kat</string>
     <string name="cikis_yap">Çıkış yap</string>
+    <string name="yonetici">Yönetici</string>
     <string name="cikis_onay_baslik">Çıkış yapılsın mı?</string>
     <string name="cikis_onay_mesaj">Tekrar girmek için e-posta ve şifreni yazman gerekecek.</string>
     <string name="vazgec">Vazgeç</string>

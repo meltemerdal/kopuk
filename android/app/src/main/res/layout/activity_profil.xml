@@ -94,6 +94,19 @@
                 android:textSize="15sp"
                 tools:text="\@meltem" />
 
+            <!-- Sadece yöneticilerde görünen rozet (adım 6B.1) -->
+            <TextView
+                android:id="@+id/yoneticiRozeti"
+                style="@style/Kopuk.Rozet"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:backgroundTint="@color/senin_zemin"
+                android:text="@string/yonetici"
+                android:textColor="@color/senin_yazi"
+                android:visibility="gone"
+                tools:visibility="visible" />
+
             <!-- Bilgi kartı -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"

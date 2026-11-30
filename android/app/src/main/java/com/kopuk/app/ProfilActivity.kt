@@ -11,6 +11,7 @@ import com.google.firebase.auth.FirebaseAuth
 import com.kopuk.app.databinding.ActivityProfilBinding
 import com.kopuk.app.model.Kullanici
 import com.kopuk.app.veri.KullaniciDeposu
+import com.kopuk.app.veri.YoneticiDeposu
 
 /**
  * Profil ekranı (adım 2.5).
@@ -33,6 +34,16 @@ class ProfilActivity : AppCompatActivity() {
         binding.cikisButonu.setOnClickListener { cikisOnayiSor() }
 
         profiliYukle()
+        yoneticiRozetiniGoster()
+    }
+
+    /** Kullanıcı yöneticiyse adının altında "Yönetici" rozetini göster (adım 6B.1). */
+    private fun yoneticiRozetiniGoster() {
+        val uid = auth.currentUser?.uid ?: return
+        YoneticiDeposu.yoneticiMi(uid).addOnSuccessListener { yonetici ->
+            if (isFinishing || isDestroyed) return@addOnSuccessListener
+            binding.yoneticiRozeti.isVisible = yonetici
+        }
     }
 
     private fun profiliYukle() {
