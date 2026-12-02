@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 7.2 — Uygulama ikonu ve açılış görünümü
+> **Sıradaki adım:** 7.3 — Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
 >
 > _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
 > Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
@@ -158,7 +158,10 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - Yazma işlemlerinden önce internet kontrolü (`internetGerekli()`): rezervasyon onayla/değiştir/iptal, QR ile başlat, Çamaşırlarımı aldım, unutulan makineyi boşalt, arıza bildir, yönetici ekle/düzenle/sil/onar/boşalt. (İnternetsiz batch yazma sessizce sıraya girip buton takılı kalıyordu.)
   - Hata mesajları tek yerde (`hataMesaji`): bağlantı hatasında İngilizce teknik metin yerine "İnternet bağlantısı yok, tekrar dene"
   - Derlendi, birim testler geçti. Denendi: uçak modu aç/kapat → şerit, ana sayfa boş durumu, rezervasyon onayla uyarısı çalışıyor
-- [ ] 7.2 Uygulama ikonu ve açılış görünümü
+- [x] 7.2 Uygulama ikonu ve açılış görünümü — Meltem, 02.12.2026
+  - İkon: giriş ekranındaki logo (üç köpük baloncuğu) lacivert zeminde; uyarlanabilir ikon (`ic_launcher_background` / `ic_launcher_foreground`), Android 13+ temalı ikon için `ic_launcher_monochrome`. Android Studio'nun varsayılan robot ikonları (`mipmap-*dpi/*.webp`) silindi (minSdk 26 olduğu için gerekmiyor)
+  - Açılış ekranı: `core-splashscreen` 1.0.1, `Theme.Kopuk.Acilis` (lacivert zemin + logo), `GirisActivity`'de `installSplashScreen()`; oturum açıksa açılış ekranından doğrudan ana sayfaya geçiliyor
+  - Derlendi, birim testler geçti. Denendi: ana ekrandaki ikon ve uygulama açılırken lacivert açılış ekranı çalışıyor
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → ✅ 6.6 ve 6.7'de çözüldü
   - Yöneticinin "Boşalt"ı (6B.8) ve başka öğrencinin boşaltması (6.7) rezervasyonu `TAMAMLANDI` yapamıyor, sahibinin rezervasyonu `BASLADI` kalıyor (kural: rezervasyonu sadece sahibi değiştirir)
@@ -185,6 +188,7 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 7.2 | Uygulama ikonu (giriş ekranı logosundan) ve açılış ekranı | Claude ile yazıldı; logo fikri 0.2 tasarımından, derleme lokalde |
 | 7.1 | İnternet şeridi, boş/yükleniyor durumları, yazma öncesi internet kontrolü, ortak hata mesajı | Claude ile yazıldı; derleme ve birim testler lokalde |
 | 6B.5 | Çamaşırhane yönetimi ekranı ve Firestore fonksiyonları | Claude ile yazıldı; çift metin adı derleme hatası birlikte düzeltildi, B Blok akışı emülatörde denendi |
 | 6B.4 | Arıza yönetimi ekranı, onarma (batch) ve fotoğraf gösterimi | Claude ile yazıldı; "bildirimsiz arızalı makine" durumu birlikte fark edildi, emülatörde denendi |

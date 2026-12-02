@@ -6,6 +6,7 @@ import android.util.Patterns
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -46,6 +47,8 @@ class GirisActivity : AppCompatActivity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // Adım 7.2: açılış ekranı (lacivert zeminde logo). super.onCreate'ten önce çağrılmalı.
+        installSplashScreen()
         super.onCreate(savedInstanceState)
 
         // Adım 2.4: Firebase oturumu telefonda saklar. Kullanıcı daha önce giriş yapmış

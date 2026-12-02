@@ -54,6 +54,9 @@ dependencies {
     // Cihaz özellikleri (Aşama 5): bildirim zamanlama ve QR okuma/üretme
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.zxing.android.embedded)
+
+    // Açılış ekranı (7.2)
+    implementation(libs.androidx.core.splashscreen)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)

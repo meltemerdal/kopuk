@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 13+ "temalı ikonlar" açıkken kullanılan tek renkli ikon (renk sistemden gelir). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M28,58.55a20.8,20.8 0,1 0,41.6 0a20.8,20.8 0,1 0,-41.6 0zM54,41.65a13,13 0,1 0,26 0a13,13 0,1 0,-26 0zM65.7,68.3a7.15,7.15 0,1 0,14.3 0a7.15,7.15 0,1 0,-14.3 0z" />
+</vector>

@@ -11,6 +11,16 @@
 
     <style name="Theme.Kopuk" parent="Base.Theme.Kopuk" />
 
+    <!--
+        Adım 7.2 — açılış ekranı: uygulama açılırken lacivert zeminde köpük logosu.
+        Sadece ilk ekran (GirisActivity) kullanır; açılış bitince Theme.Kopuk'a geçilir.
+    -->
+    <style name="Theme.Kopuk.Acilis" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/kopuk_lacivert</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.Kopuk</item>
+    </style>
+
     <!-- Ekranlarda tekrar eden yazı stilleri -->
     <style name="Kopuk.Baslik" parent="">
         <item name="android:textSize">18sp</item>
