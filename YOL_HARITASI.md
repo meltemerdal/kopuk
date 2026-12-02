@@ -157,7 +157,7 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - Rezervasyonlarım ve yönetici listeleri: internet yokken önbellek boşsa "rezervasyonun yok" yerine "İnternet bağlantısı yok" yazıyor
   - Yazma işlemlerinden önce internet kontrolü (`internetGerekli()`): rezervasyon onayla/değiştir/iptal, QR ile başlat, Çamaşırlarımı aldım, unutulan makineyi boşalt, arıza bildir, yönetici ekle/düzenle/sil/onar/boşalt. (İnternetsiz batch yazma sessizce sıraya girip buton takılı kalıyordu.)
   - Hata mesajları tek yerde (`hataMesaji`): bağlantı hatasında İngilizce teknik metin yerine "İnternet bağlantısı yok, tekrar dene"
-  - Derlendi, birim testler geçti. **Denenecek:** emülatörde uçak modu aç/kapat → şerit, ana sayfa boş durumu, rezervasyon onayla uyarısı
+  - Derlendi, birim testler geçti. Denendi: uçak modu aç/kapat → şerit, ana sayfa boş durumu, rezervasyon onayla uyarısı çalışıyor
 - [ ] 7.2 Uygulama ikonu ve açılış görünümü
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → ✅ 6.6 ve 6.7'de çözüldü
