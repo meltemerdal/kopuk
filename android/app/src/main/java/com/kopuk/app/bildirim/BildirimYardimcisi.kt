@@ -1,6 +1,7 @@
 package com.kopuk.app.bildirim
 
 import android.Manifest
+import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -43,12 +44,18 @@ object BildirimYardimcisi {
         ) == PackageManager.PERMISSION_GRANTED
     }
 
-    /** Bildirimi gösterir; izin yoksa sessizce atlar. */
-    fun bildirimGoster(context: Context, bildirimId: Int, baslik: String, icerik: String) {
+    /** Bildirimi gösterir; izin yoksa sessizce atlar. Dokununca [hedef] ekranı açılır. */
+    fun bildirimGoster(
+        context: Context,
+        bildirimId: Int,
+        baslik: String,
+        icerik: String,
+        hedef: Class<out Activity> = AktifYikamaActivity::class.java,
+    ) {
         kanaliOlustur(context)
         if (!izniVarMi(context)) return
 
-        val acilisIntent = Intent(context, AktifYikamaActivity::class.java).apply {
+        val acilisIntent = Intent(context, hedef).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         val bekleyenIntent = PendingIntent.getActivity(

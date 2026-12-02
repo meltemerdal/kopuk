@@ -63,6 +63,24 @@
             android:layout_marginTop="4dp"
             tools:text="Normal · 45 dk" />
 
+        <!-- 7.3: makine arızalandığı için sistem tarafından iptal edildiyse -->
+        <TextView
+            android:id="@+id/arizaIptalNotu"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_yuvarlak_kutu"
+            android:backgroundTint="@color/uyari_zemin"
+            android:drawablePadding="8dp"
+            android:gravity="center_vertical"
+            android:padding="10dp"
+            android:text="@string/rez_ariza_iptal_notu"
+            android:textColor="@color/dolu_yazi"
+            android:textSize="13sp"
+            android:visibility="gone"
+            app:drawableStartCompat="@drawable/ic_uyari"
+            app:drawableTint="@color/dolu_yazi" />
+
         <!-- İşlem butonları (sadece BEKLIYOR durumunda görünür) -->
         <LinearLayout
             android:id="@+id/islemSatiri"

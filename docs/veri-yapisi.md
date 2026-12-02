@@ -84,6 +84,8 @@ Makinenin üzerine yapıştırılacak **QR kodun içeriği**: `kopuk://makine/{c
 | `baslangic` | timestamp | 27.11.2026 19:00 | Ayrılan saat |
 | `durum` | string | `"BEKLIYOR"` | `BEKLIYOR` → `BASLADI` → `TAMAMLANDI`, ya da `IPTAL` / `SURESI_DOLDU` |
 | `olusturmaTarihi` | timestamp | sunucu saati | |
+| `iptalNedeni` | string | `"ARIZA"` | (7.3) Sadece makine arızalandığı için iptal edildiyse var |
+| `iptalTarihi` | timestamp | sunucu saati | (7.3) Arıza iptalinin zamanı |
 
 **Çakışma önleme (adım 4.3):** Rezervasyon belge kimliği, makine ve saatten üretilir:
 `{camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}` → ör. `a-blok_y02_20261127-1900`.
@@ -93,6 +95,10 @@ Aynı makinenin aynı saatine ikinci kişi rezervasyon yapmaya çalışırsa bel
 
 **15 dakika kuralı (adım 6.2):** `durum == BEKLIYOR` ve `şimdi > baslangic + 15 dk` ise rezervasyon `SURESI_DOLDU` sayılır,
 o saat tekrar boş görünür.
+
+**Arıza iptali (adım 7.3):** Bir makineye arıza bildirilince, aynı batch'te makine `ARIZALI` olur ve o makinenin
+bekleyen (`BEKLIYOR`, 15 dk kuralı dolmamış) rezervasyonları `durum: IPTAL`, `iptalNedeni: ARIZA` yapılır.
+Rezervasyon sahibinin uygulaması bunu görüp bildirim gösterir (ana sayfa açıkken anında, kapalıyken ~15 dk'da bir).
 
 ## `arizaBildirimleri/{bildirimId}` (adım 6.5)
 

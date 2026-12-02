@@ -370,6 +370,28 @@ object RezervasyonDeposu {
                     .minByOrNull { it.baslangicMs }
             }
 
+    /**
+     * 7.3 — Kullanıcının, makine arızalandığı için iptal edilen rezervasyonları.
+     * Ana sayfa açıkken canlı dinler; arka plan işçisi ([com.kopuk.app.bildirim.ArizaIptalIscisi]) bir kez okur.
+     */
+    fun arizaIptalleriniDinle(
+        kullaniciId: String,
+        guncellendi: (List<Rezervasyon>) -> Unit,
+    ): ListenerRegistration =
+        db.collection(KOLEKSIYON)
+            .whereEqualTo("kullaniciId", kullaniciId)
+            .addSnapshotListener { anlik, _ ->
+                guncellendi(anlik?.documents.orEmpty().mapNotNull(::belgeyiRezervasyonaCevir).filter { it.arizaIleIptalMi })
+            }
+
+    fun arizaIptalleriniGetir(kullaniciId: String): Task<List<Rezervasyon>> =
+        db.collection(KOLEKSIYON)
+            .whereEqualTo("kullaniciId", kullaniciId)
+            .get()
+            .continueWith { gorev ->
+                gorev.result?.documents.orEmpty().mapNotNull(::belgeyiRezervasyonaCevir).filter { it.arizaIleIptalMi }
+            }
+
     private fun belgeVerisi(
         kullaniciId: String,
         camasirhaneId: String,
@@ -403,6 +425,7 @@ object RezervasyonDeposu {
             baslangicMs = baslangicMs,
             durum = Rezervasyon.durumCozumle(belge.getString("durum")),
             olusturmaTarihiMs = belge.getTimestamp("olusturmaTarihi")?.toDate()?.time,
+            iptalNedeni = belge.getString("iptalNedeni"),
         )
     }
 }

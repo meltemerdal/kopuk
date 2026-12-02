@@ -163,6 +163,12 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
   - Açılış ekranı: `core-splashscreen` 1.0.1, `Theme.Kopuk.Acilis` (lacivert zemin + logo), `GirisActivity`'de `installSplashScreen()`; oturum açıksa açılış ekranından doğrudan ana sayfaya geçiliyor
   - Derlendi, birim testler geçti. Denendi: ana ekrandaki ikon ve uygulama açılırken lacivert açılış ekranı çalışıyor
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
+  - Plan: Doğukan'ın Android telefonu (gerçek cihaz: QR, bildirimler, Çamaşırlarımı aldım) + Meltem'in emülatörü (ikinci öğrenci, yönetici) — 02.12.2026
+  - Bulunan hata (02.12.2026): öğrenci arıza bildiremiyordu; "Arıza bildir" sadece çalışan yıkamanın Aktif ekranındaydı → Rezervasyon ekranının üstüne "Arıza bildir" butonu eklendi (kullanımdaki makine için uyarı verir, bildirim gidince ekran kapanır). Derlendi; emülatörde denenecek
+  - Yeni kural (02.12.2026): arıza bildirilen makinenin bekleyen rezervasyonları otomatik **iptal** edilir (`iptalNedeni: ARIZA`), sahibine bildirim gider, Rezervasyonlarım'da "Makine arızalandığı için iptal edildi" notu görünür. Onarım ne zaman biter belli olmadığı için öğrenci boşuna beklemez, başka makineye rezervasyon yapar
+    - `ArizaDeposu.arizaBildir` aynı batch'te iptal eder; [`firebase/firestore.rules`](firebase/firestore.rules): başkasının rezervasyonu sadece makine aynı batch'te `ARIZALI` oluyorsa ve sadece `IPTAL`/`ARIZA` olarak değiştirilebilir — **konsolda yayınlanmalı (Publish)**
+    - Bildirim: Spark planda sunucudan push gönderilemediği için sahibinin uygulaması kontrol eder — ana sayfa açıkken canlı (`MainActivity`), kapalıyken `bildirim/ArizaIptalIscisi` ile ~15 dk'da bir; aynı iptal için bir kez (`ArizaIptalBildirici`). Bildirim izni yoksa sadece Rezervasyonlarım'daki not görünür
+    - `ArizaIptalMantigiTest` eklendi; derlendi, 18 test geçti. **Denenecek:** A hesabıyla rezervasyon → B hesabıyla aynı makineye arıza → A'ya bildirim ve iptal notu
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → ✅ 6.6 ve 6.7'de çözüldü
   - Yöneticinin "Boşalt"ı (6B.8) ve başka öğrencinin boşaltması (6.7) rezervasyonu `TAMAMLANDI` yapamıyor, sahibinin rezervasyonu `BASLADI` kalıyor (kural: rezervasyonu sadece sahibi değiştirir)
 - [ ] 7.4 Firestore güvenlik kurallarını sıkılaştır (herkes sadece kendi rezervasyonunu silebilsin vb.)

@@ -34,7 +34,13 @@ data class Rezervasyon(
     val baslangicMs: Long,
     val durum: RezervasyonDurumu = RezervasyonDurumu.BEKLIYOR,
     val olusturmaTarihiMs: Long? = null,
+    /** İptal edildiyse neden: şimdilik sadece [IPTAL_NEDENI_ARIZA] (makine arızalandı, 7.3). */
+    val iptalNedeni: String? = null,
 ) {
+    /** Makine arızalandığı için sistem tarafından iptal edilmiş mi? (7.3) */
+    val arizaIleIptalMi: Boolean
+        get() = durum == RezervasyonDurumu.IPTAL && iptalNedeni == IPTAL_NEDENI_ARIZA
+
     /** Sadece henüz başlamamış ve 15 dk kuralı dolmamış (BEKLIYOR) rezervasyonlar değiştirilebilir. */
     val degistirilebilirMi: Boolean
         get() = durum == RezervasyonDurumu.BEKLIYOR
@@ -50,6 +56,9 @@ data class Rezervasyon(
     companion object {
         /** Adım 6.2: Rezervasyon saatinden sonra 15 dk içinde başlatılmazsa sıra boşa çıkar. */
         const val ON_BES_DAKIKA_MS: Long = 15 * 60_000L
+
+        /** Arıza bildirilince makinenin ileri rezervasyonları bu nedenle iptal edilir (7.3). */
+        const val IPTAL_NEDENI_ARIZA = "ARIZA"
 
         private val BELGE_TARIH_SAAT_BICIMI: DateTimeFormatter =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmm")

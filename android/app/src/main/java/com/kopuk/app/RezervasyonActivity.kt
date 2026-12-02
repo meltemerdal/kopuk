@@ -7,6 +7,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
 import com.google.android.material.chip.Chip
@@ -98,6 +99,11 @@ class RezervasyonActivity : AppCompatActivity() {
         binding.gunGrubu.setOnCheckedStateChangeListener { _, _ -> doluSaatleriDinle() }
         binding.onaylaButonu.setOnClickListener { onayla() }
 
+        // 7.3: Arıza bildirimi (6.5) sadece çalışan yıkamanın ekranından yapılabiliyordu; bozuk makineyi
+        // gören öğrenci bildiremiyordu. Saat değiştirirken (4.6) gerek yok, buton gizli.
+        binding.arizaButonu.visibility = if (duzenlenecekId == null) View.VISIBLE else View.GONE
+        binding.arizaButonu.setOnClickListener { arizaBildir() }
+
         saatleriOlustur()
     }
 
@@ -143,6 +149,27 @@ class RezervasyonActivity : AppCompatActivity() {
         binding.durumRozeti.setText(if (doluMu) R.string.durum_dolu else R.string.durum_bos)
         binding.durumRozeti.backgroundTintList = renk(zemin)
         binding.durumRozeti.setTextColor(ContextCompat.getColor(this, yazi))
+    }
+
+    /** Arıza bildirim ekranını açar. Bildirim gönderilirse bu ekran da kapanır (makine artık Arızalı). */
+    private val arizaEkrani = registerForActivityResult(
+        ActivityResultContracts.StartActivityForResult(),
+    ) { sonuc ->
+        if (sonuc.resultCode == RESULT_OK) finish()
+    }
+
+    private fun arizaBildir() {
+        // Başkasının çalışan yıkamasını bildirmek o kişinin yıkamasını silerdi; önce makinenin boşalması gerekir.
+        if (MakineDeposu.makineBul(makineId)?.durum == MakineDurumu.DOLU) {
+            Toast.makeText(this, R.string.ariza_dolu_makine, Toast.LENGTH_LONG).show()
+            return
+        }
+        val intent = Intent(this, ArizaBildirActivity::class.java).apply {
+            putExtra(ArizaBildirActivity.EXTRA_CAMASIRHANE_ID, camasirhaneId)
+            putExtra(ArizaBildirActivity.EXTRA_MAKINE_ID, makineId)
+            putExtra(ArizaBildirActivity.EXTRA_MAKINE_ADI, makineAdi)
+        }
+        arizaEkrani.launch(intent)
     }
 
     /** Saat değiştirme (4.6) modundaysa başlığı, butonu ve önceki seçimleri doldurur. */

@@ -9,6 +9,8 @@ import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.Query
 import com.kopuk.app.model.ArizaBildirimi
+import com.kopuk.app.model.Rezervasyon
+import com.kopuk.app.model.RezervasyonDurumu
 import java.io.ByteArrayOutputStream
 
 /**
@@ -20,6 +22,7 @@ object ArizaDeposu {
     private const val KOLEKSIYON_ARIZALAR = "arizaBildirimleri"
     private const val KOLEKSIYON_CAMASIRHANELER = "camasirhaneler"
     private const val ALT_KOLEKSIYON_MAKINELER = "makineler"
+    private const val KOLEKSIYON_REZERVASYONLAR = "rezervasyonlar"
 
     private val db: FirebaseFirestore by lazy { FirebaseFirestore.getInstance() }
 
@@ -37,6 +40,13 @@ object ArizaDeposu {
     /**
      * Arıza bildirimini `arizaBildirimleri` koleksiyonuna yazar ve aynı anda
      * makinenin durumunu `ARIZALI` olarak günceller (canlı listede herkeste anında görünür).
+     *
+     * 7.3: Makinenin ileri (henüz başlamamış) rezervasyonları da aynı batch'te `IPTAL` yapılır
+     * (`iptalNedeni: ARIZA`). Onarımın ne zaman biteceği belli olmadığı için sahipleri boşuna beklemesin,
+     * başka makineye rezervasyon yapabilsin. Sahiplerin uygulaması bunu görüp bildirim gösterir.
+     * Güvenlik kuralı başkasının rezervasyonunu sadece makine aynı batch'te ARIZALI oluyorsa iptal ettirir.
+     *
+     * Dönen değer: iptal edilen (başka kişilere ait) rezervasyon sayısı.
      */
     fun arizaBildir(
         camasirhaneId: String,
@@ -44,7 +54,7 @@ object ArizaDeposu {
         kullaniciId: String,
         aciklama: String,
         fotografUrl: String?,
-    ): Task<Void> {
+    ): Task<Int> {
         val bildirimRef = db.collection(KOLEKSIYON_ARIZALAR).document()
         val makineRef = db.collection(KOLEKSIYON_CAMASIRHANELER)
             .document(camasirhaneId)
@@ -60,19 +70,51 @@ object ArizaDeposu {
             "tarih" to FieldValue.serverTimestamp(),
         )
 
-        return db.runBatch { batch ->
-            batch.set(bildirimRef, veri)
-            batch.update(
-                makineRef,
-                mapOf(
-                    "durum" to "ARIZALI",
-                    "kullananId" to null,
-                    "program" to null,
-                    "baslangic" to null,
-                    "bitis" to null,
-                ),
-            )
-        }
+        // Tek alanlı sorgu (makineId); gerisi kodda süzülür, bileşik dizin gerekmez.
+        return db.collection(KOLEKSIYON_REZERVASYONLAR)
+            .whereEqualTo("makineId", makineId)
+            .get()
+            .continueWithTask { gorev ->
+                val simdiMs = System.currentTimeMillis()
+                val iptalEdilecekler = gorev.result?.documents.orEmpty().filter { belge ->
+                    val durum = Rezervasyon.durumCozumle(belge.getString("durum"))
+                    val baslangicMs = belge.getTimestamp("baslangic")?.toDate()?.time ?: return@filter false
+                    // Henüz başlamamış ve 15 dk kuralı dolmamış rezervasyonlar
+                    val bekleyen = durum == RezervasyonDurumu.BEKLIYOR &&
+                        Rezervasyon.slotuDoluTutarMi(durum, baslangicMs, simdiMs)
+                    // Bildirenin kendi çalışan yıkaması (Aktif ekranından bildirdiyse)
+                    val kendiYikamasi = durum == RezervasyonDurumu.BASLADI &&
+                        belge.getString("kullaniciId") == kullaniciId
+                    belge.getString("camasirhaneId") == camasirhaneId && (bekleyen || kendiYikamasi)
+                }
+
+                db.runBatch { batch ->
+                    batch.set(bildirimRef, veri)
+                    batch.update(
+                        makineRef,
+                        mapOf(
+                            "durum" to "ARIZALI",
+                            "kullananId" to null,
+                            "program" to null,
+                            "baslangic" to null,
+                            "bitis" to null,
+                        ),
+                    )
+                    for (belge in iptalEdilecekler) {
+                        batch.update(
+                            belge.reference,
+                            mapOf(
+                                "durum" to RezervasyonDurumu.IPTAL.name,
+                                "iptalNedeni" to Rezervasyon.IPTAL_NEDENI_ARIZA,
+                                "iptalTarihi" to FieldValue.serverTimestamp(),
+                            ),
+                        )
+                    }
+                }.continueWith {
+                    if (!it.isSuccessful) throw it.exception ?: IllegalStateException("Arıza bildirilemedi")
+                    iptalEdilecekler.count { belge -> belge.getString("kullaniciId") != kullaniciId }
+                }
+            }
     }
 
     // ------------------------------------------------------------------

@@ -88,6 +88,9 @@ class RezervasyonAdapter(
                 rezervasyon.sureDakika,
             )
 
+            // 7.3: makine arızalandığı için iptal edildiyse nedenini göster.
+            binding.arizaIptalNotu.isVisible = rezervasyon.arizaIleIptalMi
+
             binding.islemSatiri.isVisible = rezervasyon.degistirilebilirMi
             binding.qrBaslatButonu.setOnClickListener { qrBaslatTiklandi(rezervasyon) }
             binding.saatDegistirButonu.setOnClickListener { saatDegistirTiklandi(rezervasyon) }

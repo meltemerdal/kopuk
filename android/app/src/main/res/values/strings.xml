@@ -270,6 +270,11 @@
 
     <!-- Aktif yıkama -->
     <string name="ariza_bildir">Arıza bildir</string>
+    <string name="ariza_gonderildi_iptalli">Arıza bildirildi. Bu makinedeki %1$d rezervasyon iptal edildi, sahiplerine haber verilecek.</string>
+    <string name="bildirim_ariza_iptal_baslik">%1$s arızalandı, rezervasyonun iptal edildi</string>
+    <string name="bildirim_ariza_iptal_icerik">%1$s rezervasyonun iptal edildi. Başka bir makineye rezervasyon yapabilirsin.</string>
+    <string name="rez_ariza_iptal_notu">Makine arızalandığı için iptal edildi. Başka bir makineye rezervasyon yapabilirsin.</string>
+    <string name="ariza_dolu_makine">Bu makine şu an kullanımda. Kullanan kişi bitirince arızayı bildirebilirsin.</string>
     <string name="kalan_sure">Kalan süre</string>
     <string name="bitis_saati">Bitiş %1$s</string>
     <string name="yikama_bitti">Bitti!</string>

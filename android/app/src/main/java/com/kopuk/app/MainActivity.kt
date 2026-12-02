@@ -19,6 +19,8 @@ import com.kopuk.app.model.MakineDurumu
 import com.kopuk.app.model.MakineTuru
 import com.kopuk.app.veri.KullaniciDeposu
 import com.kopuk.app.veri.MakineDeposu
+import com.kopuk.app.veri.RezervasyonDeposu
+import com.kopuk.app.bildirim.ArizaIptalBildirici
 import com.kopuk.app.veri.YoneticiDeposu
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -32,6 +34,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var binding: ActivityMainBinding
     private val auth = FirebaseAuth.getInstance()
     private var makineDinleyici: ListenerRegistration? = null
+    private var arizaIptalDinleyici: ListenerRegistration? = null
     private var aktifCamasirhaneId: String? = null
 
     /** Firestore'dan ilk makine listesi geldi mi? Gelene kadar "yükleniyor" gösterilir (7.1). */
@@ -104,6 +107,8 @@ class MainActivity : AppCompatActivity() {
         // Ekran arka plana geçince Firestore dinleyicisini kapat (boşa okuma ve sızıntı olmasın).
         makineDinleyici?.remove()
         makineDinleyici = null
+        arizaIptalDinleyici?.remove()
+        arizaIptalDinleyici = null
     }
 
     /** Kullanıcının profilindeki bloka göre çamaşırhanesini bulur ve makineleri canlı dinler. */
@@ -118,6 +123,12 @@ class MainActivity : AppCompatActivity() {
         }
 
         binding.canliDurum.setText(R.string.canli_yukleniyor)
+
+        // 7.3: Rezervasyonum makine arızalandığı için iptal edildiyse uygulama açıkken hemen haber ver.
+        arizaIptalDinleyici?.remove()
+        arizaIptalDinleyici = RezervasyonDeposu.arizaIptalleriniDinle(uid) { iptaller ->
+            if (!isFinishing && !isDestroyed) ArizaIptalBildirici.isle(this, iptaller)
+        }
 
         // Rolü bir kez öğren (6B.6). Sonuç gelene kadar makineye tıklanırsa öğrenci gibi davranılmasın diye
         // makineTiklandi() null durumunu da kontrol ediyor.

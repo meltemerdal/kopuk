@@ -107,6 +107,15 @@ service cloud.firestore {
         || (resource.data.durum == 'BEKLIYOR'
           && request.time > resource.data.baslangic + duration.value(15, 'm')
           && request.resource.data.kullaniciId == request.auth.uid)
+        // 3) Arıza bildirilince (7.3) makinenin bekleyen rezervasyonunu herhangi bir öğrenci iptal edebilir,
+        //    ama SADECE: durum → IPTAL, iptalNedeni → ARIZA olur, başka alan değişmez ve
+        //    makine aynı batch'te ARIZALI oluyor/olmuş (getAfter = batch bittikten sonraki hali).
+        || (resource.data.durum == 'BEKLIYOR'
+          && request.resource.data.diff(resource.data).affectedKeys()
+               .hasOnly(['durum', 'iptalNedeni', 'iptalTarihi'])
+          && request.resource.data.durum == 'IPTAL'
+          && request.resource.data.iptalNedeni == 'ARIZA'
+          && getAfter(/databases/$(database)/documents/camasirhaneler/$(resource.data.camasirhaneId)/makineler/$(resource.data.makineId)).data.durum == 'ARIZALI')
       );
 
       // İptal (silme) sadece rezervasyonun sahibi tarafından yapılabilir.

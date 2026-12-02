@@ -82,10 +82,16 @@ class ArizaBildirActivity : AppCompatActivity() {
             kullaniciId = uid,
             aciklama = aciklama,
             fotografUrl = fotografUrl,
-        ).addOnSuccessListener {
+        ).addOnSuccessListener { iptalSayisi ->
             if (isFinishing || isDestroyed) return@addOnSuccessListener
             yukleniyor(false)
-            Toast.makeText(this, R.string.ariza_gonderildi, Toast.LENGTH_LONG).show()
+            val mesaj = if (iptalSayisi > 0) {
+                getString(R.string.ariza_gonderildi_iptalli, iptalSayisi)
+            } else {
+                getString(R.string.ariza_gonderildi)
+            }
+            Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
+            setResult(RESULT_OK) // Rezervasyon ekranından açıldıysa o da kapansın (7.3).
             finish()
         }.addOnFailureListener { hata ->
             if (isFinishing || isDestroyed) return@addOnFailureListener

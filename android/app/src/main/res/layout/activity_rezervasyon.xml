@@ -31,10 +31,23 @@
         <TextView
             android:id="@+id/ekranBaslik"
             style="@style/Kopuk.Baslik"
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_marginStart="12dp"
+            android:layout_weight="1"
             android:text="@string/rezervasyon_yap" />
+
+        <!-- 7.3: makine bozuksa öğrenci buradan bildirebilir (eskiden sadece çalışan yıkamada vardı) -->
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/arizaButonu"
+            style="@style/Widget.Material3.Button.TonalButton.Icon"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="@string/ariza_bildir"
+            app:backgroundTint="@color/white"
+            app:icon="@drawable/ic_bayrak"
+            app:iconTint="@color/dolu_yazi"
+            android:textColor="@color/dolu_yazi" />
     </LinearLayout>
 
     <androidx.core.widget.NestedScrollView
