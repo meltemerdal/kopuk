@@ -191,7 +191,7 @@ class RezervasyonActivity : AppCompatActivity() {
                 if (isFinishing || isDestroyed) return@doluSaatleriDinle
                 Toast.makeText(
                     this,
-                    getString(R.string.hata_bilinmeyen, hata.localizedMessage),
+                    hataMesaji(hata),
                     Toast.LENGTH_LONG,
                 ).show()
             },
@@ -270,6 +270,8 @@ class RezervasyonActivity : AppCompatActivity() {
             return
         }
 
+        if (!internetGerekli()) return
+
         val (programAdi, sureDakika) = seciliProgramBilgisi()
         val tarih = seciliTarih()
         val eskiId = duzenlenecekId
@@ -323,7 +325,7 @@ class RezervasyonActivity : AppCompatActivity() {
                 hata is FirebaseNetworkException ->
                     getString(R.string.hata_internet)
                 else ->
-                    getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+                    hataMesaji(hata)
             }
             Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
         }

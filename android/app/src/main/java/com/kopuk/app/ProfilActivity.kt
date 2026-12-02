@@ -71,7 +71,7 @@ class ProfilActivity : AppCompatActivity() {
             }
             .addOnFailureListener { hata ->
                 binding.yukleniyor.isVisible = false
-                Toast.makeText(this, getString(R.string.hata_bilinmeyen, hata.localizedMessage), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, hataMesaji(hata), Toast.LENGTH_LONG).show()
             }
     }
 

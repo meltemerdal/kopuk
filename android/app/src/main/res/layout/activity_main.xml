@@ -317,6 +317,64 @@
                 android:nestedScrollingEnabled="false"
                 tools:itemCount="6"
                 tools:listitem="@layout/item_makine" />
+
+            <!-- Adım 7.1: ilk veri gelene kadar yükleniyor göstergesi -->
+            <com.google.android.material.progressindicator.CircularProgressIndicator
+                android:id="@+id/makineYukleniyor"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
+                android:layout_marginTop="32dp"
+                android:indeterminate="true" />
+
+            <!-- Adım 7.1: liste boşsa (makine yok / filtreye uyan yok / internet yok) -->
+            <com.google.android.material.card.MaterialCardView
+                android:id="@+id/makineBosDurumKarti"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:visibility="gone"
+                app:cardCornerRadius="22dp"
+                app:cardElevation="0dp"
+                app:strokeWidth="0dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:padding="24dp">
+
+                    <ImageView
+                        android:id="@+id/makineBosDurumIkon"
+                        android:layout_width="48dp"
+                        android:layout_height="48dp"
+                        android:background="@drawable/bg_yuvarlak_kutu"
+                        android:backgroundTint="@color/senin_zemin"
+                        android:importantForAccessibility="no"
+                        android:padding="12dp"
+                        android:src="@drawable/ic_camasir"
+                        app:tint="@color/senin_yazi" />
+
+                    <TextView
+                        android:id="@+id/makineBosDurumBaslik"
+                        style="@style/Kopuk.AltBaslik"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="14dp"
+                        android:gravity="center"
+                        android:text="@string/makine_listesi_bos" />
+
+                    <TextView
+                        android:id="@+id/makineBosDurumAciklama"
+                        style="@style/Kopuk.Ikincil"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:gravity="center"
+                        android:text="@string/makine_listesi_bos_aciklama" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>
 

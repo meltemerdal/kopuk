@@ -125,7 +125,7 @@ class YoneticiRezervasyonlarActivity : AppCompatActivity() {
             tumRezervasyonlar.filterNot(yaklasanMi).sortedByDescending { it.baslangicMs }
         }
         adapter.listeyiGuncelle(gosterilecek)
-        binding.bosListeYazisi.setText(
+        binding.bosListeYazisi.bosDurumMetni(
             if (yaklasanSecili) R.string.yaklasan_rezervasyon_yok else R.string.gecmis_rezervasyon_yok
         )
         binding.bosListeYazisi.isVisible = gosterilecek.isEmpty()
@@ -160,7 +160,7 @@ class YoneticiRezervasyonlarActivity : AppCompatActivity() {
         ) {
             getString(R.string.yetki_yok)
         } else {
-            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+            hataMesaji(hata)
         }
         Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
     }

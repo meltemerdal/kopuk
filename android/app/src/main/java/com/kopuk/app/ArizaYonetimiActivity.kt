@@ -120,6 +120,7 @@ class ArizaYonetimiActivity : AppCompatActivity() {
         }
         adapter.listeyiGuncelle(satirlar)
         binding.yukleniyor.isVisible = false
+        binding.bosListeYazisi.bosDurumMetni(R.string.arizali_makine_yok)
         binding.bosListeYazisi.isVisible = satirlar.isEmpty()
     }
 
@@ -130,6 +131,7 @@ class ArizaYonetimiActivity : AppCompatActivity() {
             .setMessage(R.string.onar_mesaj)
             .setNegativeButton(R.string.vazgec, null)
             .setPositiveButton(R.string.onarildi) { _, _ ->
+                if (!internetGerekli()) return@setPositiveButton
                 ArizaDeposu.makineyiOnar(
                     camasirhaneId = a.camasirhaneId,
                     makineId = a.makine.id,
@@ -153,7 +155,7 @@ class ArizaYonetimiActivity : AppCompatActivity() {
         ) {
             getString(R.string.yetki_yok)
         } else {
-            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+            hataMesaji(hata)
         }
         Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
     }

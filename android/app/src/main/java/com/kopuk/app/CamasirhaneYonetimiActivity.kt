@@ -53,6 +53,7 @@ class CamasirhaneYonetimiActivity : AppCompatActivity() {
                 camasirhaneler = liste
                 adapter.listeyiGuncelle(liste)
                 binding.yukleniyor.isVisible = false
+                binding.bosListeYazisi.bosDurumMetni(R.string.camasirhane_yok)
                 binding.bosListeYazisi.isVisible = liste.isEmpty()
             },
             hataOldu = { hatayiGoster(it) },
@@ -115,6 +116,7 @@ class CamasirhaneYonetimiActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (!internetGerekli()) return@setOnClickListener
             buton.isEnabled = false
             val basarisiz = { hata: Exception ->
                 buton.isEnabled = true
@@ -152,6 +154,7 @@ class CamasirhaneYonetimiActivity : AppCompatActivity() {
                     .setMessage(R.string.camasirhane_sil_mesaj)
                     .setNegativeButton(R.string.vazgec, null)
                     .setPositiveButton(R.string.sil) { _, _ ->
+                        if (!internetGerekli()) return@setPositiveButton
                         MakineDeposu.camasirhaneSil(c.id)
                             .addOnSuccessListener {
                                 Toast.makeText(this, R.string.camasirhane_silindi, Toast.LENGTH_SHORT).show()
@@ -171,7 +174,7 @@ class CamasirhaneYonetimiActivity : AppCompatActivity() {
         ) {
             getString(R.string.yetki_yok)
         } else {
-            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+            hataMesaji(hata)
         }
         Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
     }

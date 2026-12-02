@@ -89,6 +89,14 @@ class RezervasyonlarimActivity : AppCompatActivity() {
             guncellendi = { liste ->
                 if (isFinishing || isDestroyed) return@kullaniciRezervasyonlariniDinle
                 binding.yukleniyor.isVisible = false
+                // İnternet yoksa ve önbellek boşsa "rezervasyonun yok" demek yanıltıcı olur (7.1).
+                val internetVar = internetVarMi()
+                binding.bosDurumBaslik.setText(
+                    if (internetVar) R.string.rezervasyon_yok_baslik else R.string.internet_yok_baslik,
+                )
+                binding.bosDurumAciklama.setText(
+                    if (internetVar) R.string.rezervasyon_yok_aciklama else R.string.internet_yok_aciklama,
+                )
                 binding.bosDurumKarti.isVisible = liste.isEmpty()
                 binding.rezervasyonListesi.isVisible = liste.isNotEmpty()
                 adapter.listeyiGuncelle(liste)
@@ -98,7 +106,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
                 binding.yukleniyor.isVisible = false
                 Toast.makeText(
                     this,
-                    getString(R.string.hata_bilinmeyen, hata.localizedMessage),
+                    hataMesaji(hata),
                     Toast.LENGTH_LONG,
                 ).show()
             },
@@ -125,6 +133,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
             return
         }
         val uid = auth.currentUser?.uid ?: return
+        if (!internetGerekli()) return
 
         RezervasyonDeposu.qrIleMakineyiBaslat(
             rezervasyon = hedef,
@@ -150,7 +159,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
                 hata is RezervasyonSuresiDolduException || hata.cause is RezervasyonSuresiDolduException ->
                     getString(R.string.rezervasyon_15dk_doldu)
                 else ->
-                    getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+                    hataMesaji(hata)
             }
             Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
         }
@@ -176,6 +185,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
             .setMessage(getString(R.string.rezervasyon_iptal_mesaj, rezervasyon.makineAdi))
             .setNegativeButton(R.string.vazgec, null)
             .setPositiveButton(R.string.iptal_et) { _, _ ->
+                if (!internetGerekli()) return@setPositiveButton
                 RezervasyonDeposu.rezervasyonIptalEt(rezervasyon.id)
                     .addOnSuccessListener {
                         if (isFinishing || isDestroyed) return@addOnSuccessListener
@@ -185,7 +195,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
                         if (isFinishing || isDestroyed) return@addOnFailureListener
                         Toast.makeText(
                             this,
-                            getString(R.string.hata_bilinmeyen, hata.localizedMessage),
+                            hataMesaji(hata),
                             Toast.LENGTH_LONG,
                         ).show()
                     }

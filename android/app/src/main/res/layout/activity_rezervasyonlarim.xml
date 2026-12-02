@@ -78,6 +78,7 @@
                     app:tint="@color/senin_yazi" />
 
                 <TextView
+                    android:id="@+id/bosDurumBaslik"
                     style="@style/Kopuk.AltBaslik"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -85,6 +86,7 @@
                     android:text="@string/rezervasyon_yok_baslik" />
 
                 <TextView
+                    android:id="@+id/bosDurumAciklama"
                     style="@style/Kopuk.Ikincil"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"

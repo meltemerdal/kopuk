@@ -8,7 +8,7 @@ Proje **tek sıra halinde** ilerler. İş bölümü yok: kim müsaitse **"Sırad
 - Adım bitince: kutuyu işaretle `[x]`, yanına kim yaptığını ve tarihi yaz, **"Sıradaki adım"** satırını güncelle, commit + push.
 - Yarıda bırakırsan: adımın altına "nerede kaldım" notu yaz ve yine push'la. Diğer kişi oradan devam eder.
 
-> **Sıradaki adım:** 7.1 — Boş liste, internet yok, yükleniyor durumları
+> **Sıradaki adım:** 7.2 — Uygulama ikonu ve açılış görünümü
 >
 > _Veri ve yönetim:_ Çamaşırhaneler ve makineler artık **uygulamadaki Yönetici panelinden** yönetiliyor (Aşama 6B), konsoldan elle girmeye gerek yok.
 > Yönetici hesabı: `yonetici@kopuk.test` ("Yurt Görevlisi"). Yeni yönetici eklemek için: Firebase konsolu → Firestore → `yoneticiler` → belge kimliği = kişinin Authentication **User UID**'si.
@@ -150,8 +150,14 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
 
 ## Aşama 7 — Toparlama
 
-- [ ] 7.1 Boş liste, internet yok, yükleniyor durumları
+- [x] 7.1 Boş liste, internet yok, yükleniyor durumları — Meltem, 02.12.2026
   - ✅ Aktif sekmesindeki sahte süre (18:24, "Yıkama 03") 6.6 sırasında düzeltildi: çalışan yıkama yoksa "Şu an çalışan bir yıkaman yok" boş durumu gösteriliyor
+  - `Baglanti.kt` + `KopukUygulamasi` (manifestte `android:name`, `ACCESS_NETWORK_STATE` izni): internet gidince **her ekranın altında** "İnternet yok · son bilinen bilgiler gösteriliyor" şeridi, gelince kalkıyor
+  - Ana sayfa: ilk veri gelene kadar yükleniyor göstergesi; liste boşsa nedenine göre kart (internet yok / yüklenemedi / blokta makine yok / filtrede yıkama-kurutma yok); çevrimdışıyken başlıkta "Çevrimdışı · son bilinen durum"
+  - Rezervasyonlarım ve yönetici listeleri: internet yokken önbellek boşsa "rezervasyonun yok" yerine "İnternet bağlantısı yok" yazıyor
+  - Yazma işlemlerinden önce internet kontrolü (`internetGerekli()`): rezervasyon onayla/değiştir/iptal, QR ile başlat, Çamaşırlarımı aldım, unutulan makineyi boşalt, arıza bildir, yönetici ekle/düzenle/sil/onar/boşalt. (İnternetsiz batch yazma sessizce sıraya girip buton takılı kalıyordu.)
+  - Hata mesajları tek yerde (`hataMesaji`): bağlantı hatasında İngilizce teknik metin yerine "İnternet bağlantısı yok, tekrar dene"
+  - Derlendi, birim testler geçti. **Denenecek:** emülatörde uçak modu aç/kapat → şerit, ana sayfa boş durumu, rezervasyon onayla uyarısı
 - [ ] 7.2 Uygulama ikonu ve açılış görünümü
 - [ ] 7.3 Gerçek telefonda baştan sona deneme, hataların düzeltilmesi
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → ✅ 6.6 ve 6.7'de çözüldü
@@ -179,6 +185,7 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 2.1–2.5 | Kayıt, giriş, oturum, profil ekranları ve Firebase kodu | Claude ile yazıldı; öğrenci no → kullanıcı adı, kayıttan sonra girişe dönme gibi kararlar bizim; her adım emülatörde denendi |
 | 3.2–3.4 | Firestore makine deposu, canlı dinleme, güvenlik kuralları ve birim testler | Antigravity (Gemini) ile yazıldı; veri modeli kararları bizim onayımızla uygulandı, derleme ve birim testler lokalde doğrulandı |
 | 4.1–4.6 | Rezervasyon CRUD (transaction ile ekle/güncelle, canlı dolu saatler, Rezervasyonlarım, iptal), kurallar ve birim testler | Antigravity (Gemini) ile yazıldı; bileşik dizin gerektirmeyen sorgu ve atomik saat değiştirme tasarımı uygulanıp lokalde derlenerek test edildi |
+| 7.1 | İnternet şeridi, boş/yükleniyor durumları, yazma öncesi internet kontrolü, ortak hata mesajı | Claude ile yazıldı; derleme ve birim testler lokalde |
 | 6B.5 | Çamaşırhane yönetimi ekranı ve Firestore fonksiyonları | Claude ile yazıldı; çift metin adı derleme hatası birlikte düzeltildi, B Blok akışı emülatörde denendi |
 | 6B.4 | Arıza yönetimi ekranı, onarma (batch) ve fotoğraf gösterimi | Claude ile yazıldı; "bildirimsiz arızalı makine" durumu birlikte fark edildi, emülatörde denendi |
 | 6B.2–6B.3 | Yönetici paneli ekranı, makine ekle/düzenle/sil ekranı ve Firestore fonksiyonları | Claude ile yazıldı; emülatörde yönetici ve öğrenci hesabıyla denendi |

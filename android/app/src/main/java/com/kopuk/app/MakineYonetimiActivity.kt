@@ -105,7 +105,7 @@ class MakineYonetimiActivity : AppCompatActivity() {
                 makineler = liste
                 adapter.listeyiGuncelle(liste)
                 binding.yukleniyor.isVisible = false
-                binding.bosListeYazisi.setText(R.string.camasirhanede_makine_yok)
+                binding.bosListeYazisi.bosDurumMetni(R.string.camasirhanede_makine_yok)
                 binding.bosListeYazisi.isVisible = liste.isEmpty()
             },
             hataOldu = { hata ->
@@ -151,6 +151,7 @@ class MakineYonetimiActivity : AppCompatActivity() {
                 return@setOnClickListener
             }
 
+            if (!internetGerekli()) return@setOnClickListener
             it.isEnabled = false // İki kez basılmasın.
             if (makine == null) {
                 val tur = if (p.turSecimi.checkedButtonId == R.id.turKurutma) MakineTuru.KURUTMA else MakineTuru.YIKAMA
@@ -189,6 +190,7 @@ class MakineYonetimiActivity : AppCompatActivity() {
             .setMessage(R.string.makine_sil_mesaj)
             .setNegativeButton(R.string.vazgec, null)
             .setPositiveButton(R.string.sil) { _, _ ->
+                if (!internetGerekli()) return@setPositiveButton
                 MakineDeposu.makineSil(camasirhane.id, makine.id)
                     .addOnSuccessListener {
                         Toast.makeText(this, R.string.makine_silindi, Toast.LENGTH_SHORT).show()
@@ -207,7 +209,7 @@ class MakineYonetimiActivity : AppCompatActivity() {
         ) {
             getString(R.string.yetki_yok)
         } else {
-            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+            hataMesaji(hata)
         }
         Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
     }

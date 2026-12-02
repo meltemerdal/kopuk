@@ -190,6 +190,20 @@
     <string name="canli_saat">Canlı · %1$s</string>
     <string name="canli_hata">Bağlantı hatası</string>
     <string name="makine_listesi_bos">Bu blokta henüz makine yok</string>
+
+    <!-- Adım 7.1: boş liste, internet yok, yükleniyor durumları -->
+    <string name="makine_listesi_bos_aciklama">Yurt görevlisi makineleri ekleyince burada görünecek.</string>
+    <string name="makine_yuklenemedi_baslik">Makineler yüklenemedi</string>
+    <string name="makine_yuklenemedi_aciklama">Biraz sonra tekrar dene. Sorun sürerse yurt görevlisine haber ver.</string>
+    <string name="filtre_yikama_bos">Bu blokta yıkama makinesi yok</string>
+    <string name="filtre_kurutma_bos">Bu blokta kurutma makinesi yok</string>
+    <string name="filtre_bos_aciklama">Diğer makineleri görmek için "Tümü"nü seç.</string>
+    <string name="canli_cevrimdisi">Çevrimdışı · son bilinen durum</string>
+    <string name="internet_yok_baslik">İnternet bağlantısı yok</string>
+    <string name="internet_yok_aciklama">Bağlantı gelince liste kendiliğinden yenilenecek.</string>
+    <string name="internet_yok_serit">İnternet yok · son bilinen bilgiler gösteriliyor</string>
+    <string name="internet_gerekli">Bu işlem için internet bağlantısı gerekli</string>
+    <string name="bos_liste_internet_yok">İnternet bağlantısı yok. Bağlantı gelince liste kendiliğinden yenilenecek.</string>
     <string name="bos_yikama_yok">Şu an boş yıkama makinesi yok.</string>
     <string name="filtre_tumu">Tümü</string>
     <string name="filtre_yikama">Yıkama</string>

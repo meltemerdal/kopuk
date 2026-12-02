@@ -120,7 +120,7 @@ class KayitActivity : AppCompatActivity() {
             is FirebaseNetworkException ->
                 Toast.makeText(this, R.string.hata_internet, Toast.LENGTH_LONG).show()
             else ->
-                Toast.makeText(this, getString(R.string.hata_bilinmeyen, hata.localizedMessage), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, hataMesaji(hata), Toast.LENGTH_LONG).show()
         }
     }
 

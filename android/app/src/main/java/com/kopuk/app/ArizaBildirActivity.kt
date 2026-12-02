@@ -73,6 +73,7 @@ class ArizaBildirActivity : AppCompatActivity() {
             return
         }
 
+        if (!internetGerekli()) return
         val fotografUrl = seciliFotograf?.let { ArizaDeposu.fotografiKodla(it) }
         yukleniyor(true)
         ArizaDeposu.arizaBildir(
@@ -91,7 +92,7 @@ class ArizaBildirActivity : AppCompatActivity() {
             yukleniyor(false)
             Toast.makeText(
                 this,
-                getString(R.string.hata_bilinmeyen, hata.localizedMessage),
+                hataMesaji(hata),
                 Toast.LENGTH_LONG,
             ).show()
         }

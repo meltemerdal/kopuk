@@ -5,11 +5,14 @@
     <!-- Aşama 5: Android 13+ bildirim izni ve QR/arıza fotoğrafı için kamera izni -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Adım 7.1: internet var mı kontrolü ve "İnternet yok" uyarısı -->
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-feature
         android:name="android.hardware.camera"
         android:required="false" />
 
     <application
+        android:name=".KopukUygulamasi"
         android:allowBackup="true"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"

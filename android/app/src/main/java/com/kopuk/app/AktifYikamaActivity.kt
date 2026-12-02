@@ -196,6 +196,7 @@ class AktifYikamaActivity : AppCompatActivity() {
      */
     private fun yikamayiTamamla() {
         val uid = FirebaseAuth.getInstance().currentUser?.uid ?: return
+        if (!internetGerekli()) return
         binding.camasirlariAldimButonu.isEnabled = false
         RezervasyonDeposu.yikamayiTamamla(MakineDeposu.sonCamasirhaneId, aktifMakineId, uid)
             .addOnSuccessListener {
@@ -206,7 +207,7 @@ class AktifYikamaActivity : AppCompatActivity() {
             }
             .addOnFailureListener { hata ->
                 binding.camasirlariAldimButonu.isEnabled = true
-                Toast.makeText(this, getString(R.string.hata_bilinmeyen, hata.localizedMessage), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, hataMesaji(hata), Toast.LENGTH_LONG).show()
             }
     }
 

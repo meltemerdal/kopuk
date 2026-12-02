@@ -34,6 +34,12 @@ class MainActivity : AppCompatActivity() {
     private var makineDinleyici: ListenerRegistration? = null
     private var aktifCamasirhaneId: String? = null
 
+    /** Firestore'dan ilk makine listesi geldi mi? Gelene kadar "yükleniyor" gösterilir (7.1). */
+    private var ilkVeriGeldi = false
+
+    /** Dinleme hata verdiyse (ör. yetki, bağlantı) boş durum kartında bunu göster. */
+    private var dinlemeHatasi = false
+
     /**
      * Giriş yapan yönetici mi? (adım 6B.6) Yönetici makineleri görür ama rezervasyon yapamaz;
      * makineye tıklayınca bilgi kartı açılır, sekmeler yönetici ekranlarına gider.
@@ -166,9 +172,14 @@ class MainActivity : AppCompatActivity() {
             aktifKullaniciId = uid,
             guncellendi = { makineler ->
                 if (isFinishing || isDestroyed) return@makineleriDinle
+                ilkVeriGeldi = true
+                dinlemeHatasi = false
                 ozetiGoster()
                 listeyiGoster()
-                binding.canliDurum.text = if (makineler.isEmpty()) {
+                binding.canliDurum.text = if (!internetVarMi()) {
+                    // Firestore önbellekteki son veriyi gösteriyor; canlı değil.
+                    getString(R.string.canli_cevrimdisi)
+                } else if (makineler.isEmpty()) {
                     getString(R.string.makine_listesi_bos)
                 } else {
                     val saat = LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm"))
@@ -178,9 +189,12 @@ class MainActivity : AppCompatActivity() {
             hataOldu = { hata ->
                 if (isFinishing || isDestroyed) return@makineleriDinle
                 binding.canliDurum.setText(R.string.canli_hata)
+                ilkVeriGeldi = true
+                dinlemeHatasi = true
+                listeyiGoster()
                 Toast.makeText(
                     this,
-                    getString(R.string.hata_bilinmeyen, hata.localizedMessage),
+                    hataMesaji(hata),
                     Toast.LENGTH_LONG,
                 ).show()
             },
@@ -213,7 +227,36 @@ class MainActivity : AppCompatActivity() {
             R.id.filtreKurutma -> MakineTuru.KURUTMA
             else -> null // Tümü
         }
-        adapter.listeyiGuncelle(MakineDeposu.makineleriGetir(tur))
+        val liste = MakineDeposu.makineleriGetir(tur)
+        adapter.listeyiGuncelle(liste)
+        bosDurumuGoster(liste.isEmpty(), tur)
+    }
+
+    /**
+     * Adım 7.1 — liste altındaki durumlar: ilk veri gelene kadar yükleniyor; liste boşsa nedenine
+     * göre kart (internet yok / hata / blokta makine yok / seçili filtrede makine yok).
+     */
+    private fun bosDurumuGoster(listeBos: Boolean, tur: MakineTuru?) {
+        binding.makineYukleniyor.isVisible = !ilkVeriGeldi
+        binding.makineBosDurumKarti.isVisible = ilkVeriGeldi && listeBos
+        if (!binding.makineBosDurumKarti.isVisible) return
+
+        val hicMakineYok = MakineDeposu.makineleriGetir().isEmpty()
+        val (ikon, baslik, aciklama) = when {
+            hicMakineYok && !internetVarMi() ->
+                Triple(R.drawable.ic_uyari, R.string.internet_yok_baslik, R.string.internet_yok_aciklama)
+            hicMakineYok && dinlemeHatasi ->
+                Triple(R.drawable.ic_uyari, R.string.makine_yuklenemedi_baslik, R.string.makine_yuklenemedi_aciklama)
+            hicMakineYok ->
+                Triple(R.drawable.ic_camasir, R.string.makine_listesi_bos, R.string.makine_listesi_bos_aciklama)
+            tur == MakineTuru.KURUTMA ->
+                Triple(R.drawable.ic_kurutma, R.string.filtre_kurutma_bos, R.string.filtre_bos_aciklama)
+            else ->
+                Triple(R.drawable.ic_camasir, R.string.filtre_yikama_bos, R.string.filtre_bos_aciklama)
+        }
+        binding.makineBosDurumIkon.setImageResource(ikon)
+        binding.makineBosDurumBaslik.setText(baslik)
+        binding.makineBosDurumAciklama.setText(aciklama)
     }
 
     private fun makineTiklandi(makine: Makine) {
@@ -266,6 +309,7 @@ class MainActivity : AppCompatActivity() {
             .setNeutralButton(R.string.vazgec, null)
             .setNegativeButton(R.string.unutulan_rezervasyon) { _, _ -> rezervasyonEkraniniAc(makine) }
             .setPositiveButton(R.string.unutulan_bosalt) { _, _ ->
+                if (!internetGerekli()) return@setPositiveButton
                 MakineDeposu.makineyiBosalt(camasirhaneId, makine.id)
                     .addOnSuccessListener {
                         Toast.makeText(this, getString(R.string.unutulan_bosaltildi, makine.ad), Toast.LENGTH_SHORT).show()
@@ -277,7 +321,7 @@ class MainActivity : AppCompatActivity() {
                         ) {
                             getString(R.string.unutulan_henuz_degil)
                         } else {
-                            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+                            hataMesaji(hata)
                         }
                         Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
                     }

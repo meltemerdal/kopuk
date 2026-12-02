@@ -115,7 +115,7 @@ class YoneticiAktifActivity : AppCompatActivity() {
                 adapter.listeyiGuncelle(sirali)
                 adlariYukle(liste)
                 binding.yukleniyor.isVisible = false
-                binding.bosListeYazisi.setText(R.string.calisan_makine_yok)
+                binding.bosListeYazisi.bosDurumMetni(R.string.calisan_makine_yok)
                 binding.bosListeYazisi.isVisible = liste.isEmpty()
             },
             hataOldu = { hatayiGoster(it) },
@@ -150,6 +150,7 @@ class YoneticiAktifActivity : AppCompatActivity() {
             .setMessage(R.string.bosalt_mesaj)
             .setNegativeButton(R.string.vazgec, null)
             .setPositiveButton(R.string.bosalt) { _, _ ->
+                if (!internetGerekli()) return@setPositiveButton
                 MakineDeposu.makineyiBosalt(camasirhaneId, makine.id)
                     .addOnSuccessListener {
                         // Canlı dinleme sayesinde makine listeden kendiliğinden kalkar.
@@ -168,7 +169,7 @@ class YoneticiAktifActivity : AppCompatActivity() {
         ) {
             getString(R.string.yetki_yok)
         } else {
-            getString(R.string.hata_bilinmeyen, hata.localizedMessage)
+            hataMesaji(hata)
         }
         Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
     }
