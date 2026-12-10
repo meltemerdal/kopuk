@@ -10,6 +10,7 @@ desktop.ini
 .env
 .env.*
 local.properties
+keystore.properties
 *.keystore
 *.jks
 

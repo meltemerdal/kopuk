@@ -10,3 +10,6 @@
 #-keepclassmembers class fqcn.of.javascript.interface.for.webview {
 #   public *;
 #}
+
+# Firestore toObject() yansıması için model sınıflarını koru
+-keep class com.kopuk.app.model.** { *; }
