@@ -185,7 +185,8 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
 - [x] 8.1 İmzalı APK oluştur — Doğukan, 10.12.2026
   - Kalıcı PKCS12 anahtar (`android/kopuk-release.jks`, `.gitignore`'da gizli) ve `android/app/build.gradle.kts` `signingConfigs.release` + R8 koruma kuralı (`rules.keep`) eklendi
   - `assembleRelease` derlendi ve `apksigner verify` ile doğrulandı (`kopuk-v1.0-imzali.apk`)
-- [ ] 8.2 Proje raporu (yönergedeki başlıklar + yapay zekâ kullanımı + katkılar)
+- [x] 8.2 Proje raporu (yönergedeki başlıklar + yapay zekâ kullanımı + katkılar) — Doğukan, 10.12.2026
+  - Word ve PDF sürümleri hazırlandı: [`docs/Kopuk_Proje_Raporu.docx`](docs/Kopuk_Proje_Raporu.docx) ve [`docs/Kopuk_Proje_Raporu.pdf`](docs/Kopuk_Proje_Raporu.pdf)
 - [ ] 8.3 Sunum ve demo provası (herkes kodun her kısmını açıklayabilmeli)
 
 ---
