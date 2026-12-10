@@ -71,7 +71,7 @@ class MainActivity : AppCompatActivity() {
             startActivity(Intent(this, AktifYikamaActivity::class.java))
         }
         binding.bildirimButonu.setOnClickListener { yakinda() }
-        binding.camasirhaneAdi.setOnClickListener { yakinda() }
+        binding.camasirhaneAdi.setOnClickListener { camasirhaneSeciciAc() }
 
         altMenuyuKur()
         ozetiGoster()
@@ -173,6 +173,40 @@ class MainActivity : AppCompatActivity() {
                 if (camasirhane != null && camasirhane.ad.isNotBlank()) {
                     binding.camasirhaneAdi.text = camasirhane.ad
                 }
+            }
+    }
+
+    /** Üstteki blok başlığına tıklanınca Firestore'daki çamaşırhaneler arasında geçiş yaptırır (7.3). */
+    private fun camasirhaneSeciciAc() {
+        val uid = auth.currentUser?.uid ?: return
+        MakineDeposu.camasirhaneleriGetir()
+            .addOnSuccessListener { liste ->
+                if (isFinishing || isDestroyed) return@addOnSuccessListener
+                if (liste.isEmpty()) {
+                    Toast.makeText(this, R.string.camasirhane_yok, Toast.LENGTH_SHORT).show()
+                    return@addOnSuccessListener
+                }
+                val adlar = liste.map { it.ad.ifBlank { it.id } }.toTypedArray()
+                val seciliIndeks = liste.indexOfFirst { it.id == aktifCamasirhaneId }.coerceAtLeast(0)
+                MaterialAlertDialogBuilder(this)
+                    .setTitle(R.string.camasirhane_sec_baslik)
+                    .setSingleChoiceItems(adlar, seciliIndeks) { pencere, indeks ->
+                        val secilen = liste[indeks]
+                        aktifCamasirhaneId = secilen.id
+                        binding.camasirhaneAdi.text = secilen.ad.ifBlank { secilen.id }
+                        ilkVeriGeldi = false
+                        dinlemeHatasi = false
+                        binding.canliDurum.setText(R.string.canli_yukleniyor)
+                        listeyiGoster()
+                        makineleriDinle(secilen.id, uid)
+                        pencere.dismiss()
+                    }
+                    .setNegativeButton(R.string.vazgec, null)
+                    .show()
+            }
+            .addOnFailureListener { hata ->
+                if (isFinishing || isDestroyed) return@addOnFailureListener
+                Toast.makeText(this, hataMesaji(hata), Toast.LENGTH_LONG).show()
             }
     }
 

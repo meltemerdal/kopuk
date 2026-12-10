@@ -1,9 +1,11 @@
 package com.kopuk.app.veri
 
 import com.google.android.gms.tasks.Task
+import com.google.android.gms.tasks.Tasks
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
+import com.google.firebase.firestore.QuerySnapshot
 import com.kopuk.app.model.Camasirhane
 import com.kopuk.app.model.Makine
 import com.kopuk.app.model.MakineDurumu
@@ -285,6 +287,96 @@ object MakineDeposu {
      */
     fun camasirhaneSil(camasirhaneId: String): Task<Void> =
         db.collection(KOLEKSIYON_CAMASIRHANELER).document(camasirhaneId).delete()
+
+    /**
+     * Yönetici tek tıkla A, B ve C Blok çamaşırhanelerini ve her bloğa 7–8 örnek makineyi ekler (7.3).
+     * Mevcut çamaşırhanelerin ve makinelerin üzerine ASLA yazmaz (sadece eksikleri ekler).
+     * Dönen çift: (eklenenBlokSayisi, eklenenMakineSayisi).
+     */
+    fun ornekBlokVeMakineleriYukle(): Task<Pair<Int, Int>> {
+        data class OrnekMakine(val id: String, val ad: String, val tur: MakineTuru, val kapasiteKg: Int, val sira: Int)
+        data class OrnekBlok(val id: String, val blok: String, val ad: String, val konum: String, val makineler: List<OrnekMakine>)
+
+        val varsayilanYedi = listOf(
+            OrnekMakine("y01", "Yıkama 01", MakineTuru.YIKAMA, 8, 1),
+            OrnekMakine("y02", "Yıkama 02", MakineTuru.YIKAMA, 8, 2),
+            OrnekMakine("y03", "Yıkama 03", MakineTuru.YIKAMA, 8, 3),
+            OrnekMakine("y04", "Yıkama 04", MakineTuru.YIKAMA, 9, 4),
+            OrnekMakine("k01", "Kurutma 01", MakineTuru.KURUTMA, 8, 5),
+            OrnekMakine("k02", "Kurutma 02", MakineTuru.KURUTMA, 8, 6),
+            OrnekMakine("k03", "Kurutma 03", MakineTuru.KURUTMA, 8, 7),
+        )
+        val aBlokSekiz = listOf(
+            OrnekMakine("y01", "Yıkama 01", MakineTuru.YIKAMA, 8, 1),
+            OrnekMakine("y02", "Yıkama 02", MakineTuru.YIKAMA, 8, 2),
+            OrnekMakine("y03", "Yıkama 03", MakineTuru.YIKAMA, 8, 3),
+            OrnekMakine("y04", "Yıkama 04", MakineTuru.YIKAMA, 9, 4),
+            OrnekMakine("y05", "Yıkama 05", MakineTuru.YIKAMA, 8, 5),
+            OrnekMakine("k01", "Kurutma 01", MakineTuru.KURUTMA, 8, 6),
+            OrnekMakine("k02", "Kurutma 02", MakineTuru.KURUTMA, 8, 7),
+            OrnekMakine("k03", "Kurutma 03", MakineTuru.KURUTMA, 8, 8),
+        )
+        val hedefBloklar = listOf(
+            OrnekBlok("a-blok", "A Blok", "A Blok Çamaşırhanesi", "Zemin kat", aBlokSekiz),
+            OrnekBlok("b-blok", "B Blok", "B Blok Çamaşırhanesi", "Zemin kat", varsayilanYedi),
+            OrnekBlok("c-blok", "C Blok", "C Blok Çamaşırhanesi", "Zemin kat", varsayilanYedi),
+        )
+
+        val blokSorgusu = db.collection(KOLEKSIYON_CAMASIRHANELER).get()
+        val makineSorgulari = hedefBloklar.map { makinelerKoleksiyonu(it.id).get() }
+
+        return Tasks.whenAllSuccess<QuerySnapshot>(listOf(blokSorgusu) + makineSorgulari)
+            .continueWithTask { gorev ->
+                val sonuclar = gorev.result ?: emptyList()
+                val varOlanBloklar = sonuclar.firstOrNull()?.documents?.map { it.id }?.toSet().orEmpty()
+
+                var eklenenBlok = 0
+                var eklenenMakine = 0
+                val batch = db.batch()
+
+                hedefBloklar.forEachIndexed { indeks, blok ->
+                    if (blok.id !in varOlanBloklar) {
+                        val blokRef = db.collection(KOLEKSIYON_CAMASIRHANELER).document(blok.id)
+                        batch.set(
+                            blokRef,
+                            mapOf("ad" to blok.ad, "blok" to blok.blok, "konum" to blok.konum),
+                        )
+                        eklenenBlok++
+                    }
+
+                    val varOlanMakineler = sonuclar.getOrNull(indeks + 1)
+                        ?.documents?.map { it.id }?.toSet().orEmpty()
+
+                    for (m in blok.makineler) {
+                        if (m.id !in varOlanMakineler) {
+                            val makineRef = makinelerKoleksiyonu(blok.id).document(m.id)
+                            batch.set(
+                                makineRef,
+                                mapOf(
+                                    "ad" to m.ad,
+                                    "tur" to m.tur.name,
+                                    "kapasiteKg" to m.kapasiteKg,
+                                    "sira" to m.sira,
+                                    "durum" to MakineDurumu.BOS.name,
+                                ),
+                            )
+                            eklenenMakine++
+                        }
+                    }
+                }
+
+                if (eklenenBlok == 0 && eklenenMakine == 0) {
+                    Tasks.forResult(0 to 0)
+                } else {
+                    batch.commit().continueWith { commitSonucu ->
+                        if (!commitSonucu.isSuccessful) {
+                            throw commitSonucu.exception ?: IllegalStateException("Örnek veriler eklenemedi")
+                        }
+                        eklenenBlok to eklenenMakine
+                    }
+                }
+            }
+    }
 
     /** Bir çamaşırhanedeki sadece ARIZALI makineleri canlı dinler (yönetici arıza ekranı, 6B.4). */
     fun arizaliMakineleriDinle(

@@ -42,6 +42,38 @@ class CamasirhaneYonetimiActivity : AppCompatActivity() {
         binding.camasirhaneListesi.adapter = adapter
         binding.geriButonu.setOnClickListener { finish() }
         binding.ekleButonu.setOnClickListener { pencereyiAc(null) }
+        binding.ornekYukleButonu.setOnClickListener { ornekBloklariYukleOnayi() }
+    }
+
+    /** A, B ve C Blok çamaşırhaneleri ile eksik makineleri tek tıkla Firestore'a ekler (7.3). */
+    private fun ornekBloklariYukleOnayi() {
+        MaterialAlertDialogBuilder(this)
+            .setTitle(R.string.ornek_bloklari_yukle)
+            .setMessage(R.string.ornek_bloklari_yukle_mesaj)
+            .setNegativeButton(R.string.vazgec, null)
+            .setPositiveButton(R.string.yukle) { _, _ ->
+                if (!internetGerekli()) return@setPositiveButton
+                binding.ornekYukleButonu.isEnabled = false
+                binding.yukleniyor.isVisible = true
+                MakineDeposu.ornekBlokVeMakineleriYukle()
+                    .addOnSuccessListener { (blokSayisi, makineSayisi) ->
+                        if (isFinishing || isDestroyed) return@addOnSuccessListener
+                        binding.ornekYukleButonu.isEnabled = true
+                        binding.yukleniyor.isVisible = false
+                        val mesaj = if (blokSayisi == 0 && makineSayisi == 0) {
+                            getString(R.string.ornek_bloklar_zaten_var)
+                        } else {
+                            getString(R.string.ornek_bloklar_eklendi, blokSayisi, makineSayisi)
+                        }
+                        Toast.makeText(this, mesaj, Toast.LENGTH_LONG).show()
+                    }
+                    .addOnFailureListener { hata ->
+                        if (isFinishing || isDestroyed) return@addOnFailureListener
+                        binding.ornekYukleButonu.isEnabled = true
+                        hatayiGoster(hata)
+                    }
+            }
+            .show()
     }
 
     override fun onStart() {

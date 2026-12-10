@@ -72,10 +72,19 @@
         </LinearLayout>
 
         <com.google.android.material.button.MaterialButton
+            android:id="@+id/qrButonu"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:contentDescription="@string/qr_kodu_goster"
+            app:icon="@drawable/ic_qr"
+            app:iconTint="@color/kopuk_mavi" />
+
+        <com.google.android.material.button.MaterialButton
             android:id="@+id/duzenleButonu"
             style="@style/Widget.Material3.Button.IconButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:contentDescription="@string/duzenle"
             app:icon="@drawable/ic_duzenle"
             app:iconTint="@color/kopuk_lacivert" />
@@ -83,8 +92,8 @@
         <com.google.android.material.button.MaterialButton
             android:id="@+id/silButonu"
             style="@style/Widget.Material3.Button.IconButton"
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
             android:contentDescription="@string/sil"
             app:icon="@drawable/ic_sil"
             app:iconTint="@color/dolu_yazi" />
