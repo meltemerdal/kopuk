@@ -61,14 +61,16 @@ class KayitActivity : AppCompatActivity() {
             if (sifre.length < 6) getString(R.string.hata_sifre_kisa) else null
         binding.sifreTekrarKutusu.error =
             if (sifreTekrar != sifre) getString(R.string.hata_sifre_uyusmuyor) else null
+        val katSayi = kat.toIntOrNull()
         binding.blokKutusu.error = if (blok.isEmpty()) getString(R.string.hata_blok) else null
-        binding.katKutusu.error = if (kat.isEmpty()) getString(R.string.hata_kat) else null
+        binding.katKutusu.error =
+            if (katSayi == null || katSayi !in -5..50) getString(R.string.hata_kat) else null
 
         val hataVar = listOf(
             binding.adKutusu, binding.kullaniciAdiKutusu, binding.epostaKutusu, binding.sifreKutusu,
             binding.sifreTekrarKutusu, binding.blokKutusu, binding.katKutusu,
         ).any { it.error != null }
-        if (hataVar) return
+        if (hataVar || katSayi == null) return
 
         // 2) Firebase Authentication'da hesap oluştur.
         //    İstek internete gittiği için sonucu dinleyicilerle (listener) alıyoruz.
@@ -81,7 +83,7 @@ class KayitActivity : AppCompatActivity() {
                     kullaniciAdi = kullaniciAdi,
                     eposta = eposta,
                     blok = blok,
-                    kat = kat.toInt(),
+                    kat = katSayi,
                 )
                 val uid = sonuc.user!!.uid
                 KullaniciDeposu.profilKaydet(uid, kullanici)
