@@ -37,6 +37,8 @@ class RezervasyonAdapter(
         notifyDataSetChanged()
     }
 
+    fun rezervasyonGetir(position: Int): Rezervasyon? = rezervasyonlar.getOrNull(position)
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RezervasyonViewHolder {
         val binding = ItemRezervasyonBinding.inflate(LayoutInflater.from(parent.context), parent, false)
         return RezervasyonViewHolder(binding)
@@ -90,6 +92,7 @@ class RezervasyonAdapter(
 
             // 7.3: makine arızalandığı için iptal edildiyse nedenini göster.
             binding.arizaIptalNotu.isVisible = rezervasyon.arizaIleIptalMi
+            binding.silmeIpucu.isVisible = rezervasyon.solaKaydirilipSilinebilirMi
 
             binding.islemSatiri.isVisible = rezervasyon.degistirilebilirMi
             binding.qrBaslatButonu.setOnClickListener { qrBaslatTiklandi(rezervasyon) }

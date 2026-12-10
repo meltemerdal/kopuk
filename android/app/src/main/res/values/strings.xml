@@ -262,6 +262,8 @@
     <string name="rezervasyon_iptal_baslik">Rezervasyon iptal edilsin mi?</string>
     <string name="rezervasyon_iptal_mesaj">%1$s için ayırdığın saat boşa çıkacak.</string>
     <string name="rezervasyon_iptal_edildi">Rezervasyon iptal edildi.</string>
+    <string name="rezervasyon_silindi">Süresi dolmuş rezervasyon silindi.</string>
+    <string name="rez_sola_kaydir_sil">← Silmek için sola kaydır</string>
     <string name="rez_durum_bekliyor">Bekliyor</string>
     <string name="rez_durum_basladi">Başladı</string>
     <string name="rez_durum_tamamlandi">Tamamlandı</string>
@@ -281,6 +283,9 @@
     <string name="adim_yikama">Ön yıkama &amp; yıkama</string>
     <string name="adim_durulama">Durulama</string>
     <string name="adim_sikma">Sıkma</string>
+    <string name="adim_isitma">Isıtma</string>
+    <string name="adim_kurutma">Kurutma</string>
+    <string name="adim_sogutma">Soğutma</string>
     <string name="tamamlandi">Tamamlandı</string>
     <string name="su_an">Şu an</string>
     <string name="yaklasik_8_dk">~8 dk</string>

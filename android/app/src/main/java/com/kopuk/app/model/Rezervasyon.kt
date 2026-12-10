@@ -45,6 +45,10 @@ data class Rezervasyon(
     val degistirilebilirMi: Boolean
         get() = durum == RezervasyonDurumu.BEKLIYOR
 
+    /** Süresi dolmuş rezervasyonlar Rezervasyonlarım ekranında sola kaydırılarak silinebilir. */
+    val solaKaydirilipSilinebilirMi: Boolean
+        get() = durum == RezervasyonDurumu.SURESI_DOLDU
+
     /** 15 dakika kuralını (adım 6.2) uygulayarak ekranda gösterilecek güncel durumu döndürür. */
     fun efektifDurum(simdiMs: Long = System.currentTimeMillis()): RezervasyonDurumu =
         if (suresiDolduMu(durum, baslangicMs, simdiMs)) RezervasyonDurumu.SURESI_DOLDU else durum
