@@ -1,6 +1,10 @@
 package com.kopuk.app
 
 import android.os.Bundle
+import android.view.Gravity
+import android.widget.ImageView
+import android.widget.LinearLayout
+import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AlertDialog
@@ -15,6 +19,7 @@ import com.kopuk.app.model.Camasirhane
 import com.kopuk.app.model.Makine
 import com.kopuk.app.model.MakineDurumu
 import com.kopuk.app.model.MakineTuru
+import com.kopuk.app.qr.QrKodYardimcisi
 import com.kopuk.app.veri.MakineDeposu
 
 /**
@@ -34,6 +39,7 @@ class MakineYonetimiActivity : AppCompatActivity() {
     private var dinleyici: ListenerRegistration? = null
 
     private val adapter = YonetimMakineAdapter(
+        qrGoster = { makine -> qrPenceresiniAc(makine) },
         duzenle = { makine -> makinePenceresiniAc(makine) },
         sil = { makine -> silmeOnayiSor(makine) },
     )
@@ -113,6 +119,39 @@ class MakineYonetimiActivity : AppCompatActivity() {
                 hatayiGoster(hata)
             },
         )
+    }
+
+    /** Makinenin QR kodunu ekranda gösterir (sunumda başka telefondan okutmak veya test için, 7.3). */
+    private fun qrPenceresiniAc(makine: Makine) {
+        val camasirhane = seciliCamasirhane ?: return
+        val uri = QrKodYardimcisi.qrIcerigiOlustur(camasirhane.id, makine.id)
+        val bitmap = QrKodYardimcisi.qrBitmapUret(camasirhane.id, makine.id, boyutPx = 640)
+
+        val bosluk = (20 * resources.displayMetrics.density).toInt()
+        val kutu = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(bosluk, bosluk, bosluk, bosluk / 2)
+        }
+        val gorsel = ImageView(this).apply {
+            setImageBitmap(bitmap)
+            adjustViewBounds = true
+            contentDescription = getString(R.string.qr_kodu_goster)
+        }
+        val etiket = TextView(this).apply {
+            text = uri
+            gravity = Gravity.CENTER
+            textSize = 13f
+            setPadding(0, bosluk / 2, 0, 0)
+        }
+        kutu.addView(gorsel)
+        kutu.addView(etiket)
+
+        MaterialAlertDialogBuilder(this)
+            .setTitle("${camasirhane.ad.ifBlank { camasirhane.id }} · ${makine.ad}")
+            .setView(kutu)
+            .setPositiveButton(R.string.kapat, null)
+            .show()
     }
 
     /** [makine] null ise "Makine ekle", değilse "Makineyi düzenle" penceresi. */

@@ -311,6 +311,15 @@
     <string name="qr_yanlis_makine">Bu QR kod %1$s makinesine ait değil.</string>
     <string name="qr_makine_baslatildi">%1$s başlatıldı! İyi yıkamalar.</string>
     <string name="qr_giris_sonrasi_mesaj">%1$s / %2$s QR okundu. Başlatmak için giriş yap.</string>
+    <string name="qr_makine_musait_degil">Bu makine şu an boş değil (dolu veya arızalı), başlatılamaz.</string>
+    <string name="qr_kodu_goster">QR kodu göster</string>
+    <string name="kapat">Kapat</string>
+    <string name="camasirhane_sec_baslik">Çamaşırhane seç</string>
+    <string name="ornek_bloklari_yukle">Örnek A, B, C Blok ve makineleri ekle</string>
+    <string name="ornek_bloklari_yukle_mesaj">A, B ve C Blok çamaşırhaneleri ile eksik makineler (blok başına 7–8 makine) Firestore\'a eklenecek. Mevcut makinelere dokunulmaz.</string>
+    <string name="yukle">Yükle</string>
+    <string name="ornek_bloklar_eklendi">%1$d çamaşırhane ve %2$d makine eklendi.</string>
+    <string name="ornek_bloklar_zaten_var">A, B ve C Blok ile tüm örnek makineler zaten ekli.</string>
     <string name="rezervasyon_15dk_doldu">15 dakika kuralı nedeniyle bu rezervasyonun süresi doldu.</string>
 
     <!-- Kurutma zinciri (Aşama 6.3) -->

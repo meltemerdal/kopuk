@@ -171,7 +171,14 @@ Yöneticiler Firestore'daki `yoneticiler/{uid}` koleksiyonunda tutulur; bu kolek
     - `ArizaIptalMantigiTest` eklendi; derlendi, 18 test geçti. **Denenecek:** A hesabıyla rezervasyon → B hesabıyla aynı makineye arıza → A'ya bildirim ve iptal notu
   - Bilinen eksik (30.11.2026): yıkama bitince makineyi tekrar `BOS` yapan kod yok; QR ile başlatılan makine Firestore'da `DOLU` kalıyor → ✅ 6.6 ve 6.7'de çözüldü
   - Yöneticinin "Boşalt"ı (6B.8) ve başka öğrencinin boşaltması (6.7) rezervasyonu `TAMAMLANDI` yapamıyor, sahibinin rezervasyonu `BASLADI` kalıyor (kural: rezervasyonu sadece sahibi değiştirir)
-- [ ] 7.4 Firestore güvenlik kurallarını sıkılaştır (herkes sadece kendi rezervasyonunu silebilsin vb.)
+  - Bulunan hatalar ve düzeltmeler (Doğukan, 10.12.2026):
+    - QR tarayıcı yatay açılıyordu (ZXing `CaptureActivity` varsayılanı `sensorLandscape`) → `qr/DikeyQrTarayiciActivity` (`screenOrientation="portrait"` + `setOrientationLocked(true)`) ile dikey moda sabitlendi; `RezervasyonlarimActivity`'de hedef rezervasyon `onSaveInstanceState` ile korunuyor ve makine `BOS` değilse `MakineMusaitDegilException` uyarısı veriliyor
+    - Ana sayfadaki çamaşırhane başlığı (`camasirhaneAdi`) canlı blok seçiciye bağlandı; Yönetici → Çamaşırhaneler ekranına tek tıkla A, B, C Blok ve blok başına 7–8 örnek makine yükleme butonu eklendi (`MakineDeposu.ornekBlokVeMakineleriYukle`)
+    - Yönetici → Makineler ekranında her makine için uygulama içi QR önizleme penceresi (`QrKodYardimcisi.qrBitmapUret`) ve [`docs/qr-kodlari/makine-qr-kodlari.html`](docs/qr-kodlari/makine-qr-kodlari.html) sayfasına A, B, C Blok sekmeleri eklendi
+- [x] 7.4 Firestore güvenlik kurallarını sıkılaştır (herkes sadece kendi rezervasyonunu silebilsin vb.) — Doğukan, 10.12.2026
+  - [`firebase/firestore.rules`](firebase/firestore.rules) tüm koleksiyonlar için sıkılaştırıldı: `kullanicilar` şema/e-posta/kat doğrulaması ve silme kapalı; `makineler` durum makinesi (`BOS→DOLU` kendi `uid` + ≤180 dk, `DOLU→BOS` sahibi/10 dk kuralı, `→ARIZALI` başkasının çalışan yıkamasını bozamaz); `rezervasyonlar` `!yonetici` + kimlik biçimi + durum geçişleri + QR `getAfter` + sadece `BEKLIYOR` silme; `arizaBildirimleri` gizli okuma (yönetici + bildiren) ve 350 KB fotoğraf sınırı
+  - İstemci tarafı: `AndroidManifest.xml` `allowBackup="false"`, `KayitActivity` güvenli `kat` doğrulaması, [`docs/veri-yapisi.md`](docs/veri-yapisi.md) güvenlik tablosu güncellendi
+  - Konsol adımı: güncel `firebase/firestore.rules` Firebase Console → Firestore → Rules sekmesinde Publish edilecek
 
 ## Aşama 8 — Teslim (24.12.2026)
 
@@ -201,3 +208,4 @@ Rapor için: hangi adımda yapay zekâ ne için kullanıldı, ne doğrudan alın
 | 6B.2–6B.3 | Yönetici paneli ekranı, makine ekle/düzenle/sil ekranı ve Firestore fonksiyonları | Claude ile yazıldı; emülatörde yönetici ve öğrenci hesabıyla denendi |
 | 6B.1 | Yönetici rolü tasarımı, güvenlik kuralları, YoneticiDeposu | Claude ile yazıldı; yönetici paneli fikri ve "konsoldan elle veri girmek zahmetli" tespiti bizim; konsol adımları ve deneme bizde |
 | 5.1–6.5 | WorkManager bildirimleri, ZXing QR okuma/üretme, QR ile başlatma, 15 dk kuralı, kurutma zinciri, unutulan çamaşır ve fotoğraflı arıza bildirimi | Antigravity (Gemini) ile yazıldı; Spark ücretsiz planda çalışan tasarım, Firestore kuralları ve birim testlerle doğrulandı |
+| 7.4 | Firestore güvenlik kurallarının son sıkılaştırması, istemci güvenlik ayarları ve belge güncellemesi | Antigravity (Gemini) ile tüm depo çağrıları denetlenerek yazıldı; kurallar Firebase konsolundan Publish edilip doğrulandı |

@@ -23,6 +23,9 @@ class QrEslesmiyorException : Exception("Okutulan QR kod bu makineye ait değil.
 /** 15 dakika kuralı nedeniyle rezervasyon süresi dolmuşsa fırlatılır (adım 6.2). */
 class RezervasyonSuresiDolduException : Exception("Rezervasyon süresi (15 dk) dolduğu için başlatılamaz.")
 
+/** Makine şu an BOS değilse (DOLU veya ARIZALI) QR ile başlatma reddedilir. */
+class MakineMusaitDegilException : Exception("Bu makine şu an boş değil, başlatılamaz.")
+
 /**
  * Rezervasyonların Firestore'daki tek giriş noktası (adım 4.1 – 4.6).
  *
@@ -186,8 +189,12 @@ object RezervasyonDeposu {
 
         return db.runTransaction { transaction ->
             val rezBelge = transaction.get(rezRef)
+            val makineBelge = transaction.get(makineRef)
             if (!rezBelge.exists()) {
                 throw IllegalStateException("Rezervasyon bulunamadı.")
+            }
+            if (!makineBelge.exists() || makineBelge.getString("durum") != "BOS") {
+                throw MakineMusaitDegilException()
             }
             val guncelDurum = Rezervasyon.durumCozumle(rezBelge.getString("durum"))
             val guncelBaslangic = rezBelge.getTimestamp("baslangic")?.toDate()?.time ?: rezervasyon.baslangicMs

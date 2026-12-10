@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Köpük — Makine QR Kodları (Sunum Çıktısı)</title>
+  <title>Köpük — Makine QR Kodları (A, B, C Blok)</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -14,26 +14,45 @@
       padding: 24px;
     }
     header {
-      max-width: 900px;
-      margin: 0 auto 20px;
+      max-width: 960px;
+      margin: 0 auto 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      flex-wrap: wrap;
       gap: 12px;
     }
     h1 { margin: 0; font-size: 22px; }
     p { margin: 4px 0 0; color: #5B6676; font-size: 14px; }
+    .toolbar {
+      max-width: 960px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
     button {
       background: #2563EB;
       color: #fff;
       border: 0;
       border-radius: 12px;
-      padding: 10px 18px;
+      padding: 10px 16px;
       font-weight: 600;
       cursor: pointer;
     }
+    button.tab {
+      background: #fff;
+      color: #0F1B2D;
+      border: 1px solid #E3E8EF;
+    }
+    button.tab.active {
+      background: #0F1B2D;
+      color: #fff;
+      border-color: #0F1B2D;
+    }
     .grid {
-      max-width: 900px;
+      max-width: 960px;
       margin: 0 auto;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -62,12 +81,12 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      min-height: 180px;
+      min-height: 200px;
     }
     .uri {
       margin-top: 12px;
       font-family: monospace;
-      font-size: 12px;
+      font-size: 13px;
       color: #5B6676;
       background: #F4F6F9;
       padding: 6px 10px;
@@ -76,7 +95,7 @@
     }
     @media print {
       body { background: #fff; padding: 0; }
-      header button { display: none; }
+      header button, .toolbar { display: none; }
     }
   </style>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -84,48 +103,101 @@
 <body>
   <header>
     <div>
-      <h1>Köpük — A Blok Makine QR Kodları</h1>
-      <p>Adım 5.4 &amp; 6.1: Sunumda telefon kamerasıyla okutarak makineleri başlatmak için çıktı alabilirsiniz.</p>
+      <h1>Köpük — Makine QR Kodları (QR Okut &amp; Başlat)</h1>
+      <p>Rezervasyon yaptığın blok ve makinenin kartındaki QR kodu uygulamadan <strong>QR Okut &amp; Başlat</strong> ile okutabilirsin.</p>
     </div>
     <button onclick="window.print()">Yazdır / PDF Kaydet</button>
   </header>
 
+  <div class="toolbar" id="tabs"></div>
   <main class="grid" id="grid"></main>
 
   <script>
-    const makineler = [
-      { id: "y01", ad: "Yıkama 01", tur: "Yıkama · 8 kg" },
-      { id: "y02", ad: "Yıkama 02", tur: "Yıkama · 8 kg" },
-      { id: "y03", ad: "Yıkama 03", tur: "Yıkama · 8 kg" },
-      { id: "y04", ad: "Yıkama 04", tur: "Yıkama · 9 kg" },
-      { id: "y05", ad: "Yıkama 05", tur: "Yıkama · 8 kg" },
-      { id: "k01", ad: "Kurutma 01", tur: "Kurutma · 8 kg" },
-      { id: "k02", ad: "Kurutma 02", tur: "Kurutma · 8 kg" },
-      { id: "k03", ad: "Kurutma 03", tur: "Kurutma · 8 kg" },
-    ];
+    const blokVerileri = {
+      "a-blok": {
+        ad: "A Blok Çamaşırhanesi",
+        makineler: [
+          { id: "y01", ad: "Yıkama 01", tur: "Yıkama · 8 kg" },
+          { id: "y02", ad: "Yıkama 02", tur: "Yıkama · 8 kg" },
+          { id: "y03", ad: "Yıkama 03", tur: "Yıkama · 8 kg" },
+          { id: "y04", ad: "Yıkama 04", tur: "Yıkama · 9 kg" },
+          { id: "y05", ad: "Yıkama 05", tur: "Yıkama · 8 kg" },
+          { id: "k01", ad: "Kurutma 01", tur: "Kurutma · 8 kg" },
+          { id: "k02", ad: "Kurutma 02", tur: "Kurutma · 8 kg" },
+          { id: "k03", ad: "Kurutma 03", tur: "Kurutma · 8 kg" },
+        ],
+      },
+      "b-blok": {
+        ad: "B Blok Çamaşırhanesi",
+        makineler: [
+          { id: "y01", ad: "Yıkama 01", tur: "Yıkama · 8 kg" },
+          { id: "y02", ad: "Yıkama 02", tur: "Yıkama · 8 kg" },
+          { id: "y03", ad: "Yıkama 03", tur: "Yıkama · 8 kg" },
+          { id: "y04", ad: "Yıkama 04", tur: "Yıkama · 9 kg" },
+          { id: "k01", ad: "Kurutma 01", tur: "Kurutma · 8 kg" },
+          { id: "k02", ad: "Kurutma 02", tur: "Kurutma · 8 kg" },
+          { id: "k03", ad: "Kurutma 03", tur: "Kurutma · 8 kg" },
+        ],
+      },
+      "c-blok": {
+        ad: "C Blok Çamaşırhanesi",
+        makineler: [
+          { id: "y01", ad: "Yıkama 01", tur: "Yıkama · 8 kg" },
+          { id: "y02", ad: "Yıkama 02", tur: "Yıkama · 8 kg" },
+          { id: "y03", ad: "Yıkama 03", tur: "Yıkama · 8 kg" },
+          { id: "y04", ad: "Yıkama 04", tur: "Yıkama · 9 kg" },
+          { id: "k01", ad: "Kurutma 01", tur: "Kurutma · 8 kg" },
+          { id: "k02", ad: "Kurutma 02", tur: "Kurutma · 8 kg" },
+          { id: "k03", ad: "Kurutma 03", tur: "Kurutma · 8 kg" },
+        ],
+      },
+    };
 
-    const grid = document.getElementById("grid");
-    makineler.forEach((m) => {
-      const uri = `kopuk://makine/a-blok/${m.id}`;
-      const card = document.createElement("section");
-      card.className = "card";
-      card.innerHTML = `
-        <div class="badge">A Blok Çamaşırhanesi · ${m.tur}</div>
-        <div class="name">${m.ad}</div>
-        <div class="qr-box" id="qr-${m.id}"></div>
-        <div class="uri">${uri}</div>
-      `;
-      grid.appendChild(card);
+    let secili = "b-blok";
 
-      new QRCode(document.getElementById(`qr-${m.id}`), {
-        text: uri,
-        width: 176,
-        height: 176,
-        colorDark: "#0F1B2D",
-        colorLight: "#FFFFFF",
-        correctLevel: QRCode.CorrectLevel.M,
+    function ciz() {
+      const tabs = document.getElementById("tabs");
+      tabs.innerHTML = "";
+      ["a-blok", "b-blok", "c-blok", "tumu"].forEach((anahtar) => {
+        const btn = document.createElement("button");
+        btn.className = "tab" + (secili === anahtar ? " active" : "");
+        btn.textContent = anahtar === "tumu" ? "Tüm Bloklar" : blokVerileri[anahtar].ad;
+        btn.onclick = () => { secili = anahtar; ciz(); };
+        tabs.appendChild(btn);
       });
-    });
+
+      const grid = document.getElementById("grid");
+      grid.innerHTML = "";
+      const blokAnahtarlari = secili === "tumu" ? Object.keys(blokVerileri) : [secili];
+
+      blokAnahtarlari.forEach((blokId) => {
+        const blok = blokVerileri[blokId];
+        blok.makineler.forEach((m) => {
+          const uri = `kopuk://makine/${blokId}/${m.id}`;
+          const qrId = `qr-${blokId}-${m.id}`;
+          const card = document.createElement("section");
+          card.className = "card";
+          card.innerHTML = `
+            <div class="badge">${blok.ad} · ${m.tur}</div>
+            <div class="name">${m.ad}</div>
+            <div class="qr-box" id="${qrId}"></div>
+            <div class="uri">${uri}</div>
+          `;
+          grid.appendChild(card);
+
+          new QRCode(document.getElementById(qrId), {
+            text: uri,
+            width: 192,
+            height: 192,
+            colorDark: "#0F1B2D",
+            colorLight: "#FFFFFF",
+            correctLevel: QRCode.CorrectLevel.M,
+          });
+        });
+      });
+    }
+
+    ciz();
   </script>
 </body>
 </html>

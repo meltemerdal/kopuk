@@ -19,6 +19,7 @@ import com.kopuk.app.bildirim.BildirimYardimcisi
 import com.kopuk.app.databinding.ActivityRezervasyonlarimBinding
 import com.kopuk.app.model.Rezervasyon
 import com.kopuk.app.qr.QrKodYardimcisi
+import com.kopuk.app.veri.MakineMusaitDegilException
 import com.kopuk.app.veri.QrEslesmiyorException
 import com.kopuk.app.veri.RezervasyonDeposu
 import com.kopuk.app.veri.RezervasyonSuresiDolduException
@@ -29,11 +30,21 @@ import com.kopuk.app.veri.RezervasyonSuresiDolduException
  */
 class RezervasyonlarimActivity : AppCompatActivity() {
 
+    companion object {
+        private const val KEY_HEDEF_ID = "hedef_id"
+        private const val KEY_HEDEF_CAMASIRHANE = "hedef_camasirhane"
+        private const val KEY_HEDEF_MAKINE_ID = "hedef_makine_id"
+        private const val KEY_HEDEF_MAKINE_ADI = "hedef_makine_adi"
+        private const val KEY_HEDEF_PROGRAM = "hedef_program"
+        private const val KEY_HEDEF_SURE = "hedef_sure"
+        private const val KEY_HEDEF_BASLANGIC = "hedef_baslangic"
+    }
+
     private lateinit var binding: ActivityRezervasyonlarimBinding
     private val auth = FirebaseAuth.getInstance()
     private var dinleyici: ListenerRegistration? = null
 
-    /** QR okutulurken başlatılacak hedef rezervasyon. */
+    /** QR okutulurken başlatılacak hedef rezervasyon (Activity yeniden oluşursa state'ten kurtarılır). */
     private var baslatilacakRezervasyon: Rezervasyon? = null
 
     private val bildirimIzniIste = registerForActivityResult(
@@ -59,9 +70,39 @@ class RezervasyonlarimActivity : AppCompatActivity() {
         setContentView(binding.root)
         binding.main.sistemCubuklarinaGoreBoslukVer()
 
+        if (savedInstanceState != null) {
+            val hedefId = savedInstanceState.getString(KEY_HEDEF_ID)
+            val uid = auth.currentUser?.uid
+            if (hedefId != null && uid != null) {
+                baslatilacakRezervasyon = Rezervasyon(
+                    id = hedefId,
+                    kullaniciId = uid,
+                    camasirhaneId = savedInstanceState.getString(KEY_HEDEF_CAMASIRHANE).orEmpty(),
+                    makineId = savedInstanceState.getString(KEY_HEDEF_MAKINE_ID).orEmpty(),
+                    makineAdi = savedInstanceState.getString(KEY_HEDEF_MAKINE_ADI).orEmpty(),
+                    program = savedInstanceState.getString(KEY_HEDEF_PROGRAM).orEmpty(),
+                    sureDakika = savedInstanceState.getInt(KEY_HEDEF_SURE, 45),
+                    baslangicMs = savedInstanceState.getLong(KEY_HEDEF_BASLANGIC, 0L),
+                )
+            }
+        }
+
         binding.geriButonu.setOnClickListener { finish() }
         binding.rezervasyonListesi.layoutManager = LinearLayoutManager(this)
         binding.rezervasyonListesi.adapter = adapter
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        baslatilacakRezervasyon?.let { h ->
+            outState.putString(KEY_HEDEF_ID, h.id)
+            outState.putString(KEY_HEDEF_CAMASIRHANE, h.camasirhaneId)
+            outState.putString(KEY_HEDEF_MAKINE_ID, h.makineId)
+            outState.putString(KEY_HEDEF_MAKINE_ADI, h.makineAdi)
+            outState.putString(KEY_HEDEF_PROGRAM, h.program)
+            outState.putInt(KEY_HEDEF_SURE, h.sureDakika)
+            outState.putLong(KEY_HEDEF_BASLANGIC, h.baslangicMs)
+        }
     }
 
     override fun onStart() {
@@ -113,7 +154,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
         )
     }
 
-    /** Adım 5.3 + 6.1: Makine üzerindeki QR kodu okutmak için kamera tarayıcısını açar. */
+    /** Adım 5.3 + 6.1: Makine üzerindeki QR kodu okutmak için dikey kamera tarayıcısını açar. */
     private fun qrIleBaslat(rezervasyon: Rezervasyon) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && !BildirimYardimcisi.izniVarMi(this)) {
             bildirimIzniIste.launch(Manifest.permission.POST_NOTIFICATIONS)
@@ -142,6 +183,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
             aktifKullaniciId = uid,
         ).addOnSuccessListener { bitisMs ->
             if (isFinishing || isDestroyed) return@addOnSuccessListener
+            baslatilacakRezervasyon = null
             // Adım 5.2 + 6.4: 5 dk kala, bitti ve 10 dk sonra unutulan çamaşır bildirimlerini planla.
             BildirimPlanlayici.yikamaBildirimleriniPlanla(this, hedef.makineAdi, bitisMs)
             Toast.makeText(
@@ -156,6 +198,8 @@ class RezervasyonlarimActivity : AppCompatActivity() {
             val mesaj = when {
                 hata is QrEslesmiyorException || hata.cause is QrEslesmiyorException ->
                     getString(R.string.qr_yanlis_makine, hedef.makineAdi)
+                hata is MakineMusaitDegilException || hata.cause is MakineMusaitDegilException ->
+                    getString(R.string.qr_makine_musait_degil)
                 hata is RezervasyonSuresiDolduException || hata.cause is RezervasyonSuresiDolduException ->
                     getString(R.string.rezervasyon_15dk_doldu)
                 else ->

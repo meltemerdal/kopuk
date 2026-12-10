@@ -16,6 +16,7 @@ import com.kopuk.app.model.MakineTuru
  * ne yapılacağına MakineYonetimiActivity karar verir.
  */
 class YonetimMakineAdapter(
+    private val qrGoster: (Makine) -> Unit,
     private val duzenle: (Makine) -> Unit,
     private val sil: (Makine) -> Unit,
 ) : RecyclerView.Adapter<YonetimMakineAdapter.SatirTutucu>() {
@@ -64,6 +65,7 @@ class YonetimMakineAdapter(
             b.durumRozeti.backgroundTintList = zeminRengi
             b.durumRozeti.setTextColor(yaziRengi)
 
+            b.qrButonu.setOnClickListener { qrGoster(m) }
             b.duzenleButonu.setOnClickListener { duzenle(m) }
             b.silButonu.setOnClickListener { sil(m) }
         }

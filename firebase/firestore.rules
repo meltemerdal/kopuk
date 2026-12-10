@@ -1,18 +1,21 @@
 rules_version = '2';
 
-// Köpük — Firestore güvenlik kuralları
+// Köpük — Firestore güvenlik kuralları (adım 7.4 — sıkılaştırılmış son sürüm)
 //
 // Bu dosya depodaki "tek doğru kaynak". Kuralları değiştirince:
 //   1) Bu dosyayı düzenle
 //   2) Firebase konsolu → Firestore Database → Rules sekmesine tamamını yapıştır → Publish
 //   3) Commit + push
 //
-// Varsayılan olarak her şey kapalı; aşağıda izin verilenler açık.
+// Varsayılan olarak her şey kapalı; yalnızca aşağıda açıkça tanımlı işlemler ve şemalar kabul edilir.
 // İki rol var: öğrenci (giriş yapmış herkes) ve yönetici (yoneticiler/{uid} belgesi olan, adım 6B.1).
-// Son hali 7.4'te sıkılaştırılacak.
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    // ------------------------------------------------------------------
+    // Ortak yardımcı fonksiyonlar
+    // ------------------------------------------------------------------
 
     // Giriş yapmış mı?
     function girisYapmis() {
@@ -31,105 +34,261 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/yoneticiler/$(request.auth.uid));
     }
 
-    // kullanicilar/{kullaniciId}: her kullanıcının profil bilgileri (ad, kullanıcı adı, blok, kat)
-    match /kullanicilar/{kullaniciId} {
-      allow read, write: if kendisi(kullaniciId);
-      // Yönetici öğrencilerin profilini okuyabilir: makineyi kimin kullandığını ve
-      // rezervasyonun kime ait olduğunu adıyla görebilsin diye (6B.6, 6B.7). Yazamaz.
-      allow read: if yonetici();
+    // Metin türü ve uzunluk aralığı doğrulaması
+    function metinArasi(deger, enAz, enCok) {
+      return deger is string && deger.size() >= enAz && deger.size() <= enCok;
     }
 
-    // yoneticiler/{uid}: yönetici (yurt görevlisi) listesi (adım 6B.1)
+    // Belge kimliği (slug) biçimi: yalnızca küçük harf, rakam ve tire
+    function gecerliKimlik(deger, enCok) {
+      return metinArasi(deger, 1, enCok) && deger.matches('^[a-z0-9-]+$');
+    }
+
+    // ------------------------------------------------------------------
+    // kullanicilar/{kullaniciId}
+    // ------------------------------------------------------------------
+    match /kullanicilar/{kullaniciId} {
+      function gecerliKullanici() {
+        let veri = request.resource.data;
+        return veri.keys().hasOnly(['ad', 'kullaniciAdi', 'eposta', 'blok', 'kat', 'kayitTarihi'])
+          && metinArasi(veri.ad, 1, 100)
+          && veri.kullaniciAdi is string && veri.kullaniciAdi.matches('^[a-z0-9._]{3,20}$')
+          && metinArasi(veri.eposta, 3, 120)
+          && (!('email' in request.auth.token) || veri.eposta.lower() == request.auth.token.email.lower())
+          && metinArasi(veri.blok, 1, 40)
+          && veri.kat is int && veri.kat >= -5 && veri.kat <= 50
+          && veri.kayitTarihi is timestamp;
+      }
+
+      // Kullanıcı kendi profilini okuyabilir; yönetici öğrenci adını görebilsin diye okuyabilir (6B.6, 6B.7).
+      allow read: if kendisi(kullaniciId) || yonetici();
+
+      // Profil oluşturma ve güncelleme: sadece kendi uid'si ve geçerli şema ile.
+      // Kayıt tarihi sonradan değiştirilemez; profil belgesi uygulamadan silinemez.
+      allow create: if kendisi(kullaniciId) && gecerliKullanici();
+      allow update: if kendisi(kullaniciId)
+        && gecerliKullanici()
+        && request.resource.data.kayitTarihi == resource.data.kayitTarihi;
+      allow delete: if false;
+    }
+
+    // ------------------------------------------------------------------
+    // yoneticiler/{uid} (adım 6B.1)
+    // ------------------------------------------------------------------
     // Kullanıcı sadece KENDİ belgesini okuyabilir ("ben yönetici miyim?" kontrolü için).
     // Uygulamadan kimse yazamaz: kimse kendini yönetici yapamasın diye ekleme sadece konsoldan.
     match /yoneticiler/{uid} {
       allow read: if kendisi(uid);
+      allow write: if false;
     }
 
-    // camasirhaneler/{camasirhaneId}: her blokun çamaşırhanesi (adım 3.2)
-    // Giriş yapmış tüm öğrenciler okuyabilir; ekleme/düzenleme/silme sadece yönetici (6B.5).
+    // ------------------------------------------------------------------
+    // camasirhaneler/{camasirhaneId} ve makineler/{makineId}
+    // ------------------------------------------------------------------
     match /camasirhaneler/{camasirhaneId} {
+      function gecerliCamasirhane() {
+        let veri = request.resource.data;
+        return veri.keys().hasOnly(['ad', 'blok', 'konum'])
+          && metinArasi(veri.ad, 1, 80)
+          && metinArasi(veri.blok, 1, 40)
+          && metinArasi(veri.konum, 1, 80);
+      }
+
       allow read: if girisYapmis();
-      allow create, update, delete: if yonetici();
+      allow create, update: if yonetici() && gecerliCamasirhane();
+      allow delete: if yonetici();
 
-      // camasirhaneler/{camasirhaneId}/makineler/{makineId}: o çamaşırhanedeki makineler (adım 3.2, 6.1, 6.5, 6B)
       match /makineler/{makineId} {
-        allow read: if girisYapmis();
-
-        // Dolu bir makineyi BOS yapmak (6.6, 6.7): ya makineyi kullanan kişinin kendisi,
-        // ya da bitişten 10 dakika geçmişse (unutulan çamaşır kuralı) herhangi bir öğrenci.
-        // Diğer geçişler (BOS → DOLU QR ile başlatma, → ARIZALI arıza bildirimi) bu kontrolden etkilenmez.
-        function doluMakineyiBosaltabilir() {
-          return !(resource.data.durum == 'DOLU' && request.resource.data.durum == 'BOS')
-            || resource.data.get('kullananId', null) == request.auth.uid
-            || (resource.data.get('bitis', null) != null
-                && request.time > resource.data.bitis + duration.value(10, 'm'));
+        // Öğrenci yalnızca bu 5 kullanım alanını değiştirebilir (ad, tür, kapasite, sıra kilitli).
+        function sadeceKullanimAlanlari() {
+          return request.resource.data.diff(resource.data).affectedKeys()
+            .hasOnly(['durum', 'kullananId', 'program', 'baslangic', 'bitis']);
         }
 
-        // Makine ekleme ve silme sadece yönetici (6B.3).
-        allow create, delete: if yonetici();
+        // Makine boşaltıldığında veya arızalı yapıldığında kullanım alanları mutlaka temizlenmeli.
+        function kullanimAlanlariTemiz() {
+          let veri = request.resource.data;
+          return veri.get('kullananId', null) == null
+            && veri.get('program', null) == null
+            && veri.get('baslangic', null) == null
+            && veri.get('bitis', null) == null;
+        }
 
-        // Güncelleme:
-        // - Yönetici her şeyi değiştirebilir (ad, tür, kapasite, sıra; arızalıyı onarıp BOS yapma — 6B.3, 6B.4).
-        // - Öğrenci sadece kullanım alanlarını değiştirebilir (QR ile başlatma → DOLU, bitirme → BOS,
-        //   arıza bildirimi → ARIZALI). Adı, kapasiteyi vb. değiştiremez.
-        //   Arızalı bir makineyi öğrenci tekrar kullanılabilir yapamaz; onu sadece yönetici onarır.
+        // 1) BOS → DOLU (QR ile başlatma, adım 6.1):
+        //    - Sadece BOS makine başlatılabilir (DOLU veya ARIZALI makine ele geçirilemez).
+        //    - kullananId mutlaka işlemi yapan öğrencinin kendi uid'si olmalı.
+        //    - Program süresi makul sınırda olmalı (en fazla 180 dk).
+        function baslatmaGecisi() {
+          let veri = request.resource.data;
+          return resource.data.durum == 'BOS'
+            && veri.durum == 'DOLU'
+            && veri.kullananId == request.auth.uid
+            && metinArasi(veri.program, 1, 80)
+            && veri.baslangic is timestamp
+            && veri.bitis is timestamp
+            && veri.bitis > veri.baslangic
+            && veri.bitis <= veri.baslangic + duration.value(180, 'm');
+        }
+
+        // 2) DOLU → BOS (adım 6.6 ve 6.7):
+        //    - Sadece makineyi kullanan öğrenci, ya da bitişten 10 dk geçmişse (sunucu saati)
+        //      unutulan çamaşır kuralıyla herhangi bir öğrenci boşaltabilir.
+        function bosaltmaGecisi() {
+          return resource.data.durum == 'DOLU'
+            && request.resource.data.durum == 'BOS'
+            && kullanimAlanlariTemiz()
+            && (
+              resource.data.get('kullananId', null) == request.auth.uid
+              || (resource.data.get('bitis', null) != null
+                  && request.time > resource.data.bitis + duration.value(10, 'm'))
+            );
+        }
+
+        // 3) BOS veya kendi DOLU makinesi → ARIZALI (adım 6.5 ve 7.3):
+        //    - Başkasının şu an çalışan yıkamasına arıza bildirip yıkamasını silemez.
+        //    - Arızalı makineyi öğrenci tekrar BOS yapamaz; onu sadece yönetici onarır.
+        function arizaGecisi() {
+          return request.resource.data.durum == 'ARIZALI'
+            && kullanimAlanlariTemiz()
+            && (
+              resource.data.durum == 'BOS'
+              || (resource.data.durum == 'DOLU'
+                  && resource.data.get('kullananId', null) == request.auth.uid)
+            );
+        }
+
+        allow read: if girisYapmis();
+        allow create, delete: if yonetici();
         allow update: if yonetici() || (
           girisYapmis()
-          && request.resource.data.diff(resource.data).affectedKeys()
-               .hasOnly(['durum', 'kullananId', 'program', 'baslangic', 'bitis'])
-          && request.resource.data.durum in ['BOS', 'DOLU', 'ARIZALI']
-          && (resource.data.durum != 'ARIZALI' || request.resource.data.durum == 'ARIZALI')
-          && doluMakineyiBosaltabilir()
+          && sadeceKullanimAlanlari()
+          && (baslatmaGecisi() || bosaltmaGecisi() || arizaGecisi())
         );
-
       }
     }
 
-    // rezervasyonlar/{rezervasyonId}: tüm rezervasyonlar (adım 4.1–4.6, 6.1–6.2)
+    // ------------------------------------------------------------------
+    // rezervasyonlar/{rezervasyonId} (adım 4.1–4.6, 6.1–6.2, 6.6, 7.3)
     // Belge kimliği: {camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}
+    // ------------------------------------------------------------------
     match /rezervasyonlar/{rezervasyonId} {
-      // Giriş yapmış herkes okuyabilir (bir makinenin dolu saatlerini görmek için).
+      function gecerliYeniRezervasyon() {
+        let veri = request.resource.data;
+        return veri.keys().hasOnly([
+            'kullaniciId', 'camasirhaneId', 'makineId', 'makineAdi',
+            'program', 'sureDakika', 'baslangic', 'durum', 'olusturmaTarihi'
+          ])
+          && veri.kullaniciId == request.auth.uid
+          && gecerliKimlik(veri.camasirhaneId, 40)
+          && gecerliKimlik(veri.makineId, 20)
+          && rezervasyonId.matches('^' + veri.camasirhaneId + '_' + veri.makineId + '_[0-9]{8}-[0-9]{4}$')
+          && metinArasi(veri.makineAdi, 1, 60)
+          && metinArasi(veri.program, 1, 60)
+          && veri.sureDakika is int && veri.sureDakika >= 15 && veri.sureDakika <= 180
+          && veri.baslangic is timestamp
+          && veri.durum == 'BEKLIYOR'
+          && veri.olusturmaTarihi == request.time
+          && exists(/databases/$(database)/documents/camasirhaneler/$(veri.camasirhaneId)/makineler/$(veri.makineId));
+      }
+
+      // Giriş yapmış herkes okuyabilir (bir makinenin dolu saatlerini görmek ve arıza iptali için).
       allow read: if girisYapmis();
 
-      // Yeni rezervasyon sadece kendi kullanıcı kimliği (uid) ile oluşturulabilir.
-      allow create: if girisYapmis()
-        && request.resource.data.kullaniciId == request.auth.uid;
+      // Yeni rezervasyon: sadece öğrenci (!yonetici), kendi adına, BEKLIYOR durumunda ve geçerli şema ile.
+      allow create: if girisYapmis() && !yonetici() && gecerliYeniRezervasyon();
 
-      // Güncelleme:
-      // 1) Belgenin sahibi kendi rezervasyonunu günceller (saat değiştirme, QR ile başlatma, süre dolumu)
-      // 2) IPTAL / SURESI_DOLDU olmuş ya da 15 dk kuralı dolmuş (BEKLIYOR + 15 dk geçmiş) slotu başka öğrenci alabilir
+      // Güncelleme: yalnızca izin verilen durum geçişlerine açık.
       allow update: if girisYapmis() && (
+        // 1) Sahibinin aynı saatte program/süre güncellemesi (adım 4.6)
         (resource.data.kullaniciId == request.auth.uid
-          && request.resource.data.kullaniciId == request.auth.uid)
-        || (resource.data.durum in ['IPTAL', 'SURESI_DOLDU']
-          && request.resource.data.kullaniciId == request.auth.uid)
-        || (resource.data.durum == 'BEKLIYOR'
-          && request.time > resource.data.baslangic + duration.value(15, 'm')
-          && request.resource.data.kullaniciId == request.auth.uid)
-        // 3) Arıza bildirilince (7.3) makinenin bekleyen rezervasyonunu herhangi bir öğrenci iptal edebilir,
-        //    ama SADECE: durum → IPTAL, iptalNedeni → ARIZA olur, başka alan değişmez ve
-        //    makine aynı batch'te ARIZALI oluyor/olmuş (getAfter = batch bittikten sonraki hali).
-        || (resource.data.durum == 'BEKLIYOR'
+          && resource.data.durum == 'BEKLIYOR'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['program', 'sureDakika'])
+          && metinArasi(request.resource.data.program, 1, 60)
+          && request.resource.data.sureDakika is int
+          && request.resource.data.sureDakika >= 15 && request.resource.data.sureDakika <= 180)
+
+        // 2) Sahibinin QR ile başlatması (adım 6.1): aynı transaction'da makine de DOLU ve kendisine ait olmalı.
+        || (resource.data.kullaniciId == request.auth.uid
+          && resource.data.durum == 'BEKLIYOR'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum', 'baslangic'])
+          && request.resource.data.durum == 'BASLADI'
+          && request.resource.data.baslangic is timestamp
+          && getAfter(/databases/$(database)/documents/camasirhaneler/$(resource.data.camasirhaneId)/makineler/$(resource.data.makineId)).data.durum == 'DOLU'
+          && getAfter(/databases/$(database)/documents/camasirhaneler/$(resource.data.camasirhaneId)/makineler/$(resource.data.makineId)).data.kullananId == request.auth.uid)
+
+        // 3) Sahibinin 15 dk kuralı dolan rezervasyonunu SURESI_DOLDU işaretlemesi (adım 6.2)
+        || (resource.data.kullaniciId == request.auth.uid
+          && resource.data.durum == 'BEKLIYOR'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum'])
+          && request.resource.data.durum == 'SURESI_DOLDU')
+
+        // 4) Sahibinin biten yıkamayı tamamlaması ("Çamaşırlarımı aldım", adım 6.6)
+        || (resource.data.kullaniciId == request.auth.uid
+          && resource.data.durum == 'BASLADI'
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['durum'])
+          && request.resource.data.durum == 'TAMAMLANDI')
+
+        // 5) Boşa çıkmış (IPTAL / SURESI_DOLDU / TAMAMLANDI) veya 15 dk kuralı dolmuş (sunucu saati)
+        //    bir slotun üzerine yeni rezervasyon yazılması (adım 4.1, 4.6, 6.2)
+        || (!yonetici()
+          && (
+            resource.data.durum in ['IPTAL', 'SURESI_DOLDU', 'TAMAMLANDI']
+            || (resource.data.durum == 'BEKLIYOR'
+                && request.time > resource.data.baslangic + duration.value(15, 'm'))
+          )
+          && gecerliYeniRezervasyon())
+
+        // 6) Arıza bildirimiyle iptal (adım 7.3): makine aynı batch'te ARIZALI oluyorsa,
+        //    bekleyen rezervasyonlar (veya bildirenin kendi BASLADI yıkaması) IPTAL/ARIZA yapılır.
+        || ((resource.data.durum == 'BEKLIYOR'
+              || (resource.data.durum == 'BASLADI' && resource.data.kullaniciId == request.auth.uid))
           && request.resource.data.diff(resource.data).affectedKeys()
                .hasOnly(['durum', 'iptalNedeni', 'iptalTarihi'])
           && request.resource.data.durum == 'IPTAL'
           && request.resource.data.iptalNedeni == 'ARIZA'
+          && request.resource.data.iptalTarihi == request.time
           && getAfter(/databases/$(database)/documents/camasirhaneler/$(resource.data.camasirhaneId)/makineler/$(resource.data.makineId)).data.durum == 'ARIZALI')
       );
 
-      // İptal (silme) sadece rezervasyonun sahibi tarafından yapılabilir.
+      // İptal / saat taşıma (silme): sadece sahibi ve sadece henüz başlamamış (BEKLIYOR) rezervasyonu silebilir.
       allow delete: if girisYapmis()
-        && resource.data.kullaniciId == request.auth.uid;
+        && resource.data.kullaniciId == request.auth.uid
+        && resource.data.durum == 'BEKLIYOR';
     }
 
-    // arizaBildirimleri/{bildirimId}: makine arıza bildirimleri (adım 6.5)
+    // ------------------------------------------------------------------
+    // arizaBildirimleri/{bildirimId} (adım 6.5, 6B.4)
+    // ------------------------------------------------------------------
     match /arizaBildirimleri/{bildirimId} {
-      allow read: if girisYapmis();
+      // Gizlilik: tüm arıza bildirimlerini (fotoğraflarıyla) yalnızca yönetici okuyabilir;
+      // öğrenci sadece kendi gönderdiği bildirimi okuyabilir.
+      allow read: if yonetici()
+        || (girisYapmis() && resource.data.kullaniciId == request.auth.uid);
+
+      // Yeni arıza bildirimi: sadece kendi uid'si, geçerli makine, 5–500 karakter açıklama,
+      // makul fotoğraf boyutu (≤ 350 KB) ve sunucu zamanı ile. cozuldu alanı sahte eklenemez.
       allow create: if girisYapmis()
-        && request.resource.data.kullaniciId == request.auth.uid;
-      // Bildirimi "çözüldü" yapmak ya da silmek sadece yönetici (6B.4).
-      allow update, delete: if yonetici();
+        && request.resource.data.keys().hasOnly([
+            'camasirhaneId', 'makineId', 'kullaniciId', 'aciklama', 'fotografUrl', 'tarih'
+          ])
+        && request.resource.data.kullaniciId == request.auth.uid
+        && gecerliKimlik(request.resource.data.camasirhaneId, 40)
+        && gecerliKimlik(request.resource.data.makineId, 20)
+        && metinArasi(request.resource.data.aciklama, 5, 500)
+        && (request.resource.data.fotografUrl == null
+            || (request.resource.data.fotografUrl is string
+                && request.resource.data.fotografUrl.size() <= 350000))
+        && request.resource.data.tarih == request.time
+        && exists(/databases/$(database)/documents/camasirhaneler/$(request.resource.data.camasirhaneId)/makineler/$(request.resource.data.makineId));
+
+      // Bildirimi "çözüldü" yapmak ya da silmek sadece yönetici (adım 6B.4).
+      allow update: if yonetici()
+        && request.resource.data.diff(resource.data).affectedKeys()
+             .hasOnly(['cozuldu', 'cozenYoneticiId', 'cozulmeTarihi'])
+        && request.resource.data.cozuldu == true
+        && request.resource.data.cozenYoneticiId == request.auth.uid
+        && request.resource.data.cozulmeTarihi == request.time;
+      allow delete: if yonetici();
     }
 
     // Yukarıda izin verilmeyen her şey kapalı (Firestore'da varsayılan budur).

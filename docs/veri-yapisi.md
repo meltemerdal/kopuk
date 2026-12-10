@@ -130,12 +130,12 @@ Bu koleksiyona **uygulamadan yazılamaz**, belgeler sadece Firebase konsolundan 
 
 | Koleksiyon | Okuma | Yazma |
 |---|---|---|
-| `kullanicilar/{uid}` | sadece kendisi | sadece kendisi |
+| `kullanicilar/{uid}` | sadece kendisi + yönetici | oluşturma/güncelleme: sadece kendisi (şema, e-posta ve kat doğrulamasıyla); silme: kapalı |
 | `yoneticiler/{uid}` | sadece kendisi ("yönetici miyim?" kontrolü) | kimse (sadece konsol) |
-| `camasirhaneler` | giriş yapmış herkes | ekleme/düzenleme/silme: yönetici |
-| `makineler` | giriş yapmış herkes | ekleme/silme: yönetici · güncelleme: yönetici her alanı; öğrenci sadece `durum`, `kullananId`, `program`, `baslangic`, `bitis` (başlatma / arıza bildirme). Arızalı makineyi sadece yönetici onarır. |
-| `rezervasyonlar` | giriş yapmış herkes (dolu saatleri görmek için) | oluşturma: kendi adına; iptal/güncelleme: sadece sahibi (+15 dk kuralı) |
-| `arizaBildirimleri` | giriş yapmış herkes | ekleme: giriş yapmış herkes · çözüldü/silme: yönetici |
+| `camasirhaneler` | giriş yapmış herkes | ekleme/düzenleme (şema doğrulamalı)/silme: yönetici |
+| `makineler` | giriş yapmış herkes | ekleme/silme: yönetici · güncelleme: yönetici her alanı; öğrenci yalnızca durum makinesi kurallarıyla (`BOS→DOLU` kendi `uid`'si ve ≤180 dk, `DOLU→BOS` sahibi veya bitişten 10 dk sonra, `BOS`/kendi `DOLU`→`ARIZALI`). Başkasının çalışan yıkamasına dokunulamaz, arızalı makineyi sadece yönetici onarır. |
+| `rezervasyonlar` | giriş yapmış herkes (dolu saatleri görmek için) | oluşturma: öğrenci (`!yonetici`), kendi adına, `BEKLIYOR` ve `{camasirhaneId}_{makineId}_{yyyyMMdd-HHmm}` kimliğiyle · güncelleme: yalnızca izinli durum geçişleri (saat/program, QR başlatmada `getAfter` doğrulaması, 15 dk kuralı, tamamlama, arıza batch iptali) · silme: sadece sahibi ve sadece `BEKLIYOR` iken |
+| `arizaBildirimleri` | yönetici + sadece kendi bildirimi | ekleme: kendi adına, geçerli makine, 5–500 karakter açıklama, ≤350 KB fotoğraf · çözüldü/silme: yönetici |
 
 Kurallar ilgili adımlarda [`firebase/firestore.rules`](../firebase/firestore.rules) dosyasına eklenir.
 

@@ -1,110 +1,48 @@
 {
-  "_aciklama": "Adim 3.2 — Firebase Console > Firestore Database icinde olusturulacak ornek camasirhane ve makine belgeleri (docs/veri-yapisi.md ile birebir uyumlu).",
+  "_aciklama": "A, B ve C Blok ornek camasirhane ve makine verileri (docs/veri-yapisi.md ile birebir uyumlu). Uygulama icinde Yonetici Paneli > Camasirhaneler > 'Ornek A, B, C Blok ve makineleri ekle' butonuyla da tek tikla yuklenebilir.",
   "camasirhaneler": {
     "a-blok": {
       "ad": "A Blok Çamaşırhanesi",
       "blok": "A Blok",
       "konum": "Zemin kat",
       "makineler": {
-        "y01": {
-          "ad": "Yıkama 01",
-          "tur": "YIKAMA",
-          "kapasiteKg": 8,
-          "sira": 1,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "y02": {
-          "ad": "Yıkama 02",
-          "tur": "YIKAMA",
-          "kapasiteKg": 8,
-          "sira": 2,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "y03": {
-          "ad": "Yıkama 03",
-          "tur": "YIKAMA",
-          "kapasiteKg": 8,
-          "sira": 3,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "y04": {
-          "ad": "Yıkama 04",
-          "tur": "YIKAMA",
-          "kapasiteKg": 9,
-          "sira": 4,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "y05": {
-          "ad": "Yıkama 05",
-          "tur": "YIKAMA",
-          "kapasiteKg": 8,
-          "sira": 5,
-          "durum": "ARIZALI",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "k01": {
-          "ad": "Kurutma 01",
-          "tur": "KURUTMA",
-          "kapasiteKg": 8,
-          "sira": 6,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "k02": {
-          "ad": "Kurutma 02",
-          "tur": "KURUTMA",
-          "kapasiteKg": 8,
-          "sira": 7,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        },
-        "k03": {
-          "ad": "Kurutma 03",
-          "tur": "KURUTMA",
-          "kapasiteKg": 8,
-          "sira": 8,
-          "durum": "BOS",
-          "kullananId": null,
-          "program": null,
-          "baslangic": null,
-          "bitis": null
-        }
+        "y01": { "ad": "Yıkama 01", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 1, "durum": "BOS" },
+        "y02": { "ad": "Yıkama 02", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 2, "durum": "BOS" },
+        "y03": { "ad": "Yıkama 03", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 3, "durum": "BOS" },
+        "y04": { "ad": "Yıkama 04", "tur": "YIKAMA", "kapasiteKg": 9, "sira": 4, "durum": "BOS" },
+        "y05": { "ad": "Yıkama 05", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 5, "durum": "BOS" },
+        "k01": { "ad": "Kurutma 01", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 6, "durum": "BOS" },
+        "k02": { "ad": "Kurutma 02", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 7, "durum": "BOS" },
+        "k03": { "ad": "Kurutma 03", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 8, "durum": "BOS" }
       }
     },
     "b-blok": {
       "ad": "B Blok Çamaşırhanesi",
       "blok": "B Blok",
-      "konum": "Zemin kat"
+      "konum": "Zemin kat",
+      "makineler": {
+        "y01": { "ad": "Yıkama 01", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 1, "durum": "BOS" },
+        "y02": { "ad": "Yıkama 02", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 2, "durum": "BOS" },
+        "y03": { "ad": "Yıkama 03", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 3, "durum": "BOS" },
+        "y04": { "ad": "Yıkama 04", "tur": "YIKAMA", "kapasiteKg": 9, "sira": 4, "durum": "BOS" },
+        "k01": { "ad": "Kurutma 01", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 5, "durum": "BOS" },
+        "k02": { "ad": "Kurutma 02", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 6, "durum": "BOS" },
+        "k03": { "ad": "Kurutma 03", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 7, "durum": "BOS" }
+      }
     },
     "c-blok": {
       "ad": "C Blok Çamaşırhanesi",
       "blok": "C Blok",
-      "konum": "Zemin kat"
+      "konum": "Zemin kat",
+      "makineler": {
+        "y01": { "ad": "Yıkama 01", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 1, "durum": "BOS" },
+        "y02": { "ad": "Yıkama 02", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 2, "durum": "BOS" },
+        "y03": { "ad": "Yıkama 03", "tur": "YIKAMA", "kapasiteKg": 8, "sira": 3, "durum": "BOS" },
+        "y04": { "ad": "Yıkama 04", "tur": "YIKAMA", "kapasiteKg": 9, "sira": 4, "durum": "BOS" },
+        "k01": { "ad": "Kurutma 01", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 5, "durum": "BOS" },
+        "k02": { "ad": "Kurutma 02", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 6, "durum": "BOS" },
+        "k03": { "ad": "Kurutma 03", "tur": "KURUTMA", "kapasiteKg": 8, "sira": 7, "durum": "BOS" }
+      }
     },
     "d-blok": {
       "ad": "D Blok Çamaşırhanesi",

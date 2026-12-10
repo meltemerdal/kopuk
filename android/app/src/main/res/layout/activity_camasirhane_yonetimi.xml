@@ -71,6 +71,17 @@
         tools:listitem="@layout/item_camasirhane" />
 
     <com.google.android.material.button.MaterialButton
+        android:id="@+id/ornekYukleButonu"
+        style="@style/Widget.Material3.Button.TonalButton"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="10dp"
+        android:text="@string/ornek_bloklari_yukle"
+        android:textSize="14sp"
+        app:cornerRadius="14dp" />
+
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/ekleButonu"
         android:layout_width="match_parent"
         android:layout_height="56dp"
