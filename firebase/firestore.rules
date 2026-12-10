@@ -250,10 +250,11 @@ service cloud.firestore {
           && getAfter(/databases/$(database)/documents/camasirhaneler/$(resource.data.camasirhaneId)/makineler/$(resource.data.makineId)).data.durum == 'ARIZALI')
       );
 
-      // İptal / saat taşıma (silme): sadece sahibi ve sadece henüz başlamamış (BEKLIYOR) rezervasyonu silebilir.
+      // İptal / saat taşıma / süresi dolmuşu temizleme (silme):
+      // sadece sahibi ve sadece BEKLIYOR veya SURESI_DOLDU durumundaki rezervasyonu silebilir.
       allow delete: if girisYapmis()
         && resource.data.kullaniciId == request.auth.uid
-        && resource.data.durum == 'BEKLIYOR';
+        && resource.data.durum in ['BEKLIYOR', 'SURESI_DOLDU'];
     }
 
     // ------------------------------------------------------------------

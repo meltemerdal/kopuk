@@ -60,6 +60,10 @@ class RezervasyonMantigiTest {
         assertTrue(baz.degistirilebilirMi)
         assertFalse(baz.copy(durum = RezervasyonDurumu.BASLADI).degistirilebilirMi)
         assertFalse(baz.copy(durum = RezervasyonDurumu.TAMAMLANDI).degistirilebilirMi)
+
+        assertFalse(baz.solaKaydirilipSilinebilirMi)
+        assertTrue(baz.copy(durum = RezervasyonDurumu.SURESI_DOLDU).solaKaydirilipSilinebilirMi)
+        assertFalse(baz.copy(durum = RezervasyonDurumu.BASLADI).solaKaydirilipSilinebilirMi)
     }
 
     @Test

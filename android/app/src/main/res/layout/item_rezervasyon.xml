@@ -81,6 +81,17 @@
             app:drawableStartCompat="@drawable/ic_uyari"
             app:drawableTint="@color/dolu_yazi" />
 
+        <!-- Süresi dolmuş rezervasyonlar için sola kaydırarak silme ipucu -->
+        <TextView
+            android:id="@+id/silmeIpucu"
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:text="@string/rez_sola_kaydir_sil"
+            android:textSize="12sp"
+            android:visibility="gone" />
+
         <!-- İşlem butonları (sadece BEKLIYOR durumunda görünür) -->
         <LinearLayout
             android:id="@+id/islemSatiri"

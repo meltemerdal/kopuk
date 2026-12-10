@@ -2,14 +2,21 @@ package com.kopuk.app
 
 import android.Manifest
 import android.content.Intent
+import android.graphics.Canvas
+import android.graphics.Color
+import android.graphics.Paint
+import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.ListenerRegistration
@@ -26,7 +33,8 @@ import com.kopuk.app.veri.RezervasyonSuresiDolduException
 
 /**
  * Kullanıcının rezervasyonlarını canlı listeleyen, QR ile makine başlatma (adım 5.3 + 6.1),
- * iptal/silme (4.5) ve saat değiştirme/güncelleme (4.6) imkânı sunan ekran.
+ * iptal/silme (4.5), saat değiştirme/güncelleme (4.6) ve süresi dolmuş rezervasyonları
+ * sola kaydırarak silme imkânı sunan ekran.
  */
 class RezervasyonlarimActivity : AppCompatActivity() {
 
@@ -90,6 +98,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
         binding.geriButonu.setOnClickListener { finish() }
         binding.rezervasyonListesi.layoutManager = LinearLayoutManager(this)
         binding.rezervasyonListesi.adapter = adapter
+        solaKaydirarakSilmeyiKur()
     }
 
     override fun onSaveInstanceState(outState: Bundle) {
@@ -116,6 +125,87 @@ class RezervasyonlarimActivity : AppCompatActivity() {
         dinleyici = null
     }
 
+    /** Süresi dolmuş rezervasyon kartlarını sola kaydırarak Firestore'dan siler. */
+    private fun solaKaydirarakSilmeyiKur() {
+        val silmeZemini = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.parseColor("#DC2626") }
+        val koseYaricapi = 20f * resources.displayMetrics.density
+        val ikonBosluk = (20 * resources.displayMetrics.density).toInt()
+        val silIkonu = ContextCompat.getDrawable(this, R.drawable.ic_sil)?.mutate()?.apply {
+            setTint(Color.WHITE)
+        }
+
+        val geriCagri = object : ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+            override fun onMove(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                target: RecyclerView.ViewHolder,
+            ): Boolean = false
+
+            override fun getSwipeDirs(
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+            ): Int {
+                val pos = viewHolder.bindingAdapterPosition
+                val rez = adapter.rezervasyonGetir(pos) ?: return 0
+                return if (rez.solaKaydirilipSilinebilirMi) ItemTouchHelper.LEFT else 0
+            }
+
+            override fun onChildDraw(
+                c: Canvas,
+                recyclerView: RecyclerView,
+                viewHolder: RecyclerView.ViewHolder,
+                dX: Float,
+                dY: Float,
+                actionState: Int,
+                isCurrentlyActive: Boolean,
+            ) {
+                val kart = viewHolder.itemView
+                if (dX < 0f) {
+                    val arkaPlan = RectF(
+                        kart.right + dX - koseYaricapi,
+                        kart.top.toFloat(),
+                        kart.right.toFloat(),
+                        kart.bottom.toFloat(),
+                    )
+                    c.drawRoundRect(arkaPlan, koseYaricapi, koseYaricapi, silmeZemini)
+
+                    silIkonu?.let { ikon ->
+                        val ikonBoyut = ikon.intrinsicHeight.coerceAtLeast(24)
+                        val ust = kart.top + (kart.height - ikonBoyut) / 2
+                        val sag = kart.right - ikonBosluk
+                        val sol = sag - ikonBoyut
+                        if (kart.right + dX < sol) {
+                            ikon.setBounds(sol, ust, sag, ust + ikonBoyut)
+                            ikon.draw(c)
+                        }
+                    }
+                }
+                super.onChildDraw(c, recyclerView, viewHolder, dX, dY, actionState, isCurrentlyActive)
+            }
+
+            override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {
+                val pos = viewHolder.bindingAdapterPosition
+                val rez = adapter.rezervasyonGetir(pos) ?: return
+                if (!internetGerekli()) {
+                    adapter.notifyItemChanged(pos)
+                    return
+                }
+                RezervasyonDeposu.rezervasyonIptalEt(rez.id)
+                    .addOnSuccessListener {
+                        if (isFinishing || isDestroyed) return@addOnSuccessListener
+                        Toast.makeText(this@RezervasyonlarimActivity, R.string.rezervasyon_silindi, Toast.LENGTH_SHORT).show()
+                    }
+                    .addOnFailureListener { hata ->
+                        if (isFinishing || isDestroyed) return@addOnFailureListener
+                        adapter.notifyItemChanged(pos)
+                        Toast.makeText(this@RezervasyonlarimActivity, hataMesaji(hata), Toast.LENGTH_LONG).show()
+                    }
+            }
+        }
+
+        ItemTouchHelper(geriCagri).attachToRecyclerView(binding.rezervasyonListesi)
+    }
+
     private fun rezervasyonlariDinle() {
         val uid = auth.currentUser?.uid
         if (uid == null) {
@@ -130,7 +220,6 @@ class RezervasyonlarimActivity : AppCompatActivity() {
             guncellendi = { liste ->
                 if (isFinishing || isDestroyed) return@kullaniciRezervasyonlariniDinle
                 binding.yukleniyor.isVisible = false
-                // İnternet yoksa ve önbellek boşsa "rezervasyonun yok" demek yanıltıcı olur (7.1).
                 val internetVar = internetVarMi()
                 binding.bosDurumBaslik.setText(
                     if (internetVar) R.string.rezervasyon_yok_baslik else R.string.internet_yok_baslik,
@@ -176,6 +265,7 @@ class RezervasyonlarimActivity : AppCompatActivity() {
         val uid = auth.currentUser?.uid ?: return
         if (!internetGerekli()) return
 
+        val baslangicMs = System.currentTimeMillis()
         RezervasyonDeposu.qrIleMakineyiBaslat(
             rezervasyon = hedef,
             qrCamasirhaneId = qrBilgisi.camasirhaneId,
@@ -191,7 +281,15 @@ class RezervasyonlarimActivity : AppCompatActivity() {
                 getString(R.string.qr_makine_baslatildi, hedef.makineAdi),
                 Toast.LENGTH_SHORT,
             ).show()
-            startActivity(Intent(this, AktifYikamaActivity::class.java))
+            val intent = Intent(this, AktifYikamaActivity::class.java).apply {
+                putExtra(AktifYikamaActivity.EXTRA_CAMASIRHANE_ID, hedef.camasirhaneId)
+                putExtra(AktifYikamaActivity.EXTRA_MAKINE_ID, hedef.makineId)
+                putExtra(AktifYikamaActivity.EXTRA_MAKINE_ADI, hedef.makineAdi)
+                putExtra(AktifYikamaActivity.EXTRA_PROGRAM, "${hedef.program} · ${hedef.sureDakika} dk")
+                putExtra(AktifYikamaActivity.EXTRA_BASLANGIC_MS, baslangicMs)
+                putExtra(AktifYikamaActivity.EXTRA_BITIS_MS, bitisMs)
+            }
+            startActivity(intent)
             finish()
         }.addOnFailureListener { hata ->
             if (isFinishing || isDestroyed) return@addOnFailureListener
