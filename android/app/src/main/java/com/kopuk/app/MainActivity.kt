@@ -68,7 +68,9 @@ class MainActivity : AppCompatActivity() {
         binding.filtreGrubu.setOnCheckedStateChangeListener { _, _ -> listeyiGoster() }
 
         binding.aktifYikamaKarti.setOnClickListener {
-            startActivity(Intent(this, AktifYikamaActivity::class.java))
+            val ilkAktif = MakineDeposu.benimMakinem()
+            if (ilkAktif != null) aktifEkraniniAc(ilkAktif)
+            else startActivity(Intent(this, AktifYikamaActivity::class.java))
         }
         binding.bildirimButonu.setOnClickListener { yakinda() }
         binding.camasirhaneAdi.setOnClickListener { camasirhaneSeciciAc() }
@@ -248,10 +250,15 @@ class MainActivity : AppCompatActivity() {
 
     /** Üstteki aktif yıkama kartı ve boş makine sayıları. */
     private fun ozetiGoster() {
-        val benimMakinem = MakineDeposu.benimMakinem()
+        val aktifMakineler = MakineDeposu.benimMakinelerim()
+        val benimMakinem = aktifMakineler.firstOrNull()
         binding.aktifYikamaKarti.isVisible = benimMakinem != null
         if (benimMakinem != null) {
-            binding.aktifMakineAdi.text = benimMakinem.ad
+            binding.aktifMakineAdi.text = if (aktifMakineler.size > 1) {
+                getString(R.string.aktif_coklu_ek, benimMakinem.ad, aktifMakineler.size - 1)
+            } else {
+                benimMakinem.ad
+            }
             binding.aktifKalanSure.text = getString(
                 R.string.kalan_dk,
                 Makine.kalanDakikaHesapla(benimMakinem.durum, benimMakinem.bitisMs),
@@ -324,9 +331,22 @@ class MainActivity : AppCompatActivity() {
             MakineDurumu.ARIZALI ->
                 Toast.makeText(this, R.string.arizali_makine_secilemez, Toast.LENGTH_SHORT).show()
             MakineDurumu.SENIN ->
-                startActivity(Intent(this, AktifYikamaActivity::class.java))
+                aktifEkraniniAc(makine)
             else -> rezervasyonEkraniniAc(makine)
         }
+    }
+
+    /** Tıklanan aktif yıkama veya kurutma makinesini doğrudan kendi süresiyle açar. */
+    private fun aktifEkraniniAc(makine: Makine) {
+        val intent = Intent(this, AktifYikamaActivity::class.java).apply {
+            putExtra(AktifYikamaActivity.EXTRA_CAMASIRHANE_ID, aktifCamasirhaneId ?: MakineDeposu.sonCamasirhaneId)
+            putExtra(AktifYikamaActivity.EXTRA_MAKINE_ID, makine.id)
+            putExtra(AktifYikamaActivity.EXTRA_MAKINE_ADI, makine.ad)
+            putExtra(AktifYikamaActivity.EXTRA_PROGRAM, makine.program)
+            putExtra(AktifYikamaActivity.EXTRA_BASLANGIC_MS, makine.baslangicMs ?: 0L)
+            putExtra(AktifYikamaActivity.EXTRA_BITIS_MS, makine.bitisMs ?: 0L)
+        }
+        startActivity(intent)
     }
 
     private fun rezervasyonEkraniniAc(makine: Makine) {

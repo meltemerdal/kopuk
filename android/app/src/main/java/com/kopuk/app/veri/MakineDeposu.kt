@@ -127,8 +127,42 @@ object MakineDeposu {
 
     fun makineBul(id: String): Makine? = sonMakineler.find { it.id == id }
 
-    /** Kullanıcının şu an çalışan makinesi (yoksa null). */
-    fun benimMakinem(): Makine? = sonMakineler.find { it.durum == MakineDurumu.SENIN }
+    /** Kullanıcının şu an çalışan tüm makineleri (mevcut çamaşırhane önbelleğinden). */
+    fun benimMakinelerim(): List<Makine> = sonMakineler.filter { it.durum == MakineDurumu.SENIN }
+
+    /** Kullanıcının şu an çalışan ilk makinesi (yoksa null). */
+    fun benimMakinem(): Makine? = benimMakinelerim().firstOrNull()
+
+    /**
+     * Kullanıcının TÜM bloklardaki (A, B, C…) aktif makinelerini getirir.
+     * Tek alanlı sorgu (`kullananId`) kullanır, bileşik dizin gerektirmez.
+     * Dönen çift: (camasirhaneId, Makine).
+     */
+    fun kullanicininTumAktifMakineleri(aktifKullaniciId: String): Task<List<Pair<String, Makine>>> =
+        camasirhaneleriGetir().continueWithTask { blokGorevi ->
+            val bloklar = blokGorevi.result.orEmpty()
+            if (bloklar.isEmpty()) return@continueWithTask Tasks.forResult(emptyList())
+
+            val sorgular = bloklar.map { blok ->
+                makinelerKoleksiyonu(blok.id)
+                    .whereEqualTo("kullananId", aktifKullaniciId)
+                    .get()
+            }
+            Tasks.whenAllSuccess<QuerySnapshot>(sorgular).continueWith { sonuclarGorevi ->
+                val simdi = System.currentTimeMillis()
+                val liste = mutableListOf<Pair<String, Makine>>()
+                val sonuclar = sonuclarGorevi.result.orEmpty()
+                bloklar.forEachIndexed { indeks, blok ->
+                    sonuclar.getOrNull(indeks)?.documents.orEmpty().forEach { belge ->
+                        val makine = belgeyiMakineyeCevir(belge, aktifKullaniciId, simdi)
+                        if (makine.durum == MakineDurumu.SENIN) {
+                            liste.add(blok.id to makine)
+                        }
+                    }
+                }
+                liste.sortedWith(compareBy({ it.first }, { it.second.sira }))
+            }
+        }
 
     /** Adım 6.3: Yıkama bitince önerilecek ilk boş kurutma makinesi (yoksa null). */
     fun ilkBosKurutma(): Makine? =

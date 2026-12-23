@@ -286,6 +286,10 @@
     <string name="adim_isitma">Isıtma</string>
     <string name="adim_kurutma">Kurutma</string>
     <string name="adim_sogutma">Soğutma</string>
+    <string name="aktif_makine_sayac">%1$d / %2$d · Kaydırarak geçiş yap</string>
+    <string name="aktif_coklu_ek">%1$s (+%2$d aktif)</string>
+    <string name="onceki_makine">Önceki makine</string>
+    <string name="sonraki_makine">Sonraki makine</string>
     <string name="tamamlandi">Tamamlandı</string>
     <string name="su_an">Şu an</string>
     <string name="yaklasik_8_dk">~8 dk</string>

@@ -46,6 +46,52 @@
             app:icon="@drawable/ic_bayrak" />
     </LinearLayout>
 
+    <!-- Birden fazla aktif makine varsa sola/sağa kaydırma veya oklarla geçiş çubuğu -->
+    <LinearLayout
+        android:id="@+id/makineGecisCubugu"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginHorizontal="20dp"
+        android:layout_marginBottom="4dp"
+        android:background="@drawable/bg_yuvarlak_kutu"
+        android:backgroundTint="@color/white"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingHorizontal="6dp"
+        android:paddingVertical="4dp"
+        android:visibility="gone">
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/oncekiMakineButonu"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/onceki_makine"
+            app:icon="@drawable/ic_geri"
+            app:iconTint="@color/kopuk_lacivert" />
+
+        <TextView
+            android:id="@+id/makineSayacYazisi"
+            style="@style/Kopuk.Ikincil"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:gravity="center"
+            android:textColor="@color/kopuk_lacivert"
+            android:textSize="13sp"
+            android:textStyle="bold"
+            tools:text="1 / 2 · Kaydırarak geçiş yap" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/sonrakiMakineButonu"
+            style="@style/Widget.Material3.Button.IconButton"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
+            android:contentDescription="@string/sonraki_makine"
+            app:icon="@drawable/ic_ileri"
+            app:iconTint="@color/kopuk_lacivert" />
+    </LinearLayout>
+
     <androidx.core.widget.NestedScrollView
         android:id="@+id/yikamaIcerigi"
         android:layout_width="match_parent"
