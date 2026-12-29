@@ -1,14 +1,5 @@
 # Köpük — Yurt Çamaşırhane Uygulaması
 
-Atatürk Üniversitesi Bilgisayar Mühendisliği · Mobil Programlama dersi dönem projesi (2026-2027 Güz).
-
-Yurtta kalan öğrencilerin çamaşır ve kurutma makinelerinin durumunu anlık görmesini, sıra ayırmasını ve yıkama bitince bildirim almasını sağlayan mobil uygulama.
-
-- **Sunum / teslim:** 24.12.2026 Perşembe, 09:00-12:00, E6 dersliği
-- **Yönerge:** [docs/Mobil Programlama-Proje-2026-2027.pdf](docs/Mobil%20Programlama-Proje-2026-2027.pdf)
-- **Arayüz tasarımı:** [tasarim/](tasarim/) (Giriş, Ana Sayfa, Rezervasyon, Aktif Yıkama)
-- **Nerede kaldık / sıradaki adım:** [YOL_HARITASI.md](YOL_HARITASI.md)
-
 ## Klasörler
 
 | Klasör | İçerik |
